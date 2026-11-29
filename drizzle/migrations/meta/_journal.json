@@ -8,6 +8,13 @@
       "when": 1791194582106,
       "tag": "0000_tournament_finalize_winner",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795978669089,
+      "tag": "0001_tighten_shared_data_policies",
+      "breakpoints": true
     }
   ]
 }
