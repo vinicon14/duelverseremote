@@ -63,7 +63,7 @@ const ORDER_STATUSES = [
   { value: 'cancelled', label: 'Cancelado', color: 'bg-red-500' },
 ];
 
-export default function MyItems() {
+export default function MyItems({ embedded = false }: { embedded?: boolean } = {}) {
   const navigate = useNavigate();
   const { isAdmin } = useAdmin();
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
@@ -213,7 +213,7 @@ export default function MyItems() {
           p_type: 'item_transfer',
           p_title: '🎁 Item Recebido!',
           p_message: `${senderName} enviou "${itemName}" para você!`,
-          p_data: { type: 'item_transfer', url: '/my-items', item_name: itemName, sender: senderName },
+          p_data: { type: 'item_transfer', url: '/wallet?tab=items', item_name: itemName, sender: senderName },
         });
 
         setTransferDialogOpen(false);
@@ -559,7 +559,7 @@ export default function MyItems() {
 
   return (
     <div className="min-h-screen bg-transparent">
-      <Navbar />
+      {!embedded && <Navbar />}
       <main className="container mx-auto px-4 py-8 pt-24">
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-3">

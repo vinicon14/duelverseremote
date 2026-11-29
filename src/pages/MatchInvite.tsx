@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { resolveMatchInvite } from "@/utils/matchInvite";
 
 export default function MatchInvite() {
   const { inviteId } = useParams<{ inviteId: string }>();
@@ -14,37 +15,47 @@ export default function MatchInvite() {
   const [loading, setLoading] = useState(true);
 
   const acceptInvite = useCallback(async () => {
-      setLoading(true);
-      setMessage("Formando partida...");
+    setLoading(true);
+    setMessage("Formando partida...");
+
+    try {
       if (!inviteId) {
         navigate("/matchmaking", { replace: true });
         return;
       }
 
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
       if (!session) {
         navigate("/auth", { replace: true, state: { returnTo: location.pathname } });
         return;
       }
 
-      const { data, error } = await supabase.functions.invoke("accept-match-invite", {
-        body: { inviteId },
-      });
+      const result = await resolveMatchInvite(inviteId, (id) => supabase.functions.invoke("accept-match-invite", {
+        body: { inviteId: id },
+      }));
 
-      setLoading(false);
-      if (error) {
-        setMessage("Não foi possível entrar nessa partida.");
-        toast.error(error.message || "Convite indisponível");
-        return;
-      }
-
-      if (data?.duelId) {
+      if (result.status === "accepted") {
         toast.success("Match encontrado!");
-        navigate(`/duel/${data.duelId}`, { replace: true });
+        navigate(`/duel/${result.duelId}`, { replace: true });
         return;
       }
 
-      setMessage(data?.message || "Esse convite não está mais disponível.");
+      if (result.status === "missing") {
+        navigate("/matchmaking", { replace: true });
+        return;
+      }
+
+      setMessage(result.message);
+      toast.error(result.message);
+    } catch (error) {
+      const message = "Não foi possível entrar nessa partida. Tente novamente.";
+      setMessage(message);
+      toast.error(message);
+      console.error("Match invite request failed:", error);
+    } finally {
+      setLoading(false);
+    }
   }, [inviteId, location.pathname, navigate]);
 
   useEffect(() => { acceptInvite(); }, [acceptInvite]);

@@ -21,7 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { useBanCheck } from "@/hooks/useBanCheck";
 
-export default function DuelCoins() {
+export default function DuelCoins({ embedded = false }: { embedded?: boolean } = {}) {
   useBanCheck();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -201,7 +201,7 @@ export default function DuelCoins() {
 
   return (
     <div className="min-h-screen bg-transparent">
-      <Navbar />
+      {!embedded && <Navbar />}
       
       <main className="container mx-auto px-4 py-8 pt-24 pb-24">
         <div className="max-w-4xl mx-auto space-y-6">
@@ -262,7 +262,7 @@ export default function DuelCoins() {
                 </Button>
                 <div className="flex gap-2">
                   <Button
-                    onClick={() => navigate("/buy-duelcoins")}
+                    onClick={() => navigate("/wallet?tab=buy")}
                     variant="outline"
                     size="lg"
                     className="flex-1 bg-yellow-500/10 border-yellow-500/30 hover:bg-yellow-500/20"
@@ -271,7 +271,7 @@ export default function DuelCoins() {
                     {t('duelCoins.buy')}
                   </Button>
                   <Button
-                    onClick={() => navigate("/transfer-history")}
+                    onClick={() => navigate("/wallet?tab=history")}
                     variant="outline"
                     size="lg"
                     className="flex-1"

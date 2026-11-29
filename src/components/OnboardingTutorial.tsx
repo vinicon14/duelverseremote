@@ -52,7 +52,7 @@ const steps = [
     title: "Loja e Recompensas",
     body: "Compre sleeves, playmats e itens cosméticos na loja. Complete missões diárias e ganhe 100 XP iniciais por criar sua conta!",
     cta: "Começar a duelar!",
-    route: "/store",
+    route: "/marketplace?source=official",
   },
 ];
 

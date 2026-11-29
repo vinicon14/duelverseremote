@@ -45,7 +45,11 @@
     "musicOn": "Activar música",
     "musicOff": "Silenciar música",
     "deckShort": "Mazo",
-    "mainMenu": "Menú principal"
+    "mainMenu": "Menú principal",
+    "groupPlay": "Jugar",
+    "community": "Comunidad",
+    "marketplace": "Mercado",
+    "wallet": "Cartera"
   },
   "landing": {
     "tagline": "Duelos de TCG en vivo con videollamada",
@@ -340,7 +344,9 @@
     "noBalance": "Saldo insuficiente",
     "noBalanceDesc": "No tienes suficientes DuelCoins.",
     "errorJoin": "Error al inscribirse",
-    "joinSuccess": "¡Inscripción exitosa!"
+    "joinSuccess": "¡Inscripción exitosa!",
+    "tabWeekly": "No hay torneos semanales",
+    "noWeekly": "Los torneos semanales aparecen aquí cuando están abiertos."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Elige un video",
       "needTitle": "Ponle un título al video"
     }
+  },
+  "wallet": {
+    "title": "Tus DuelCoins, objetos y pedidos en un solo lugar.",
+    "description": "Pedidos",
+    "orders": "Historial",
+    "history": "Semanales"
   }
 }

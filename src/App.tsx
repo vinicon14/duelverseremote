@@ -11,7 +11,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ConditionalMonetagLoader } from "@/components/ConditionalMonetagLoader";
 import { UniversalNewTabBlocker } from "@/components/UniversalNewTabBlocker";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { User } from '@supabase/supabase-js';
@@ -37,6 +37,8 @@ import { useDiscordPresence } from "@/hooks/useDiscordPresence";
 import { isRunningInsideDiscord } from "@/hooks/useDiscordActivity";
 import { TcgProvider, normalizeTcgType, useTcg } from "./contexts/TcgContext";
 import { recordSignupAttribution } from "./utils/attribution";
+import { resolveReturnTo } from "./utils/returnTo";
+import { resolveLegacyRedirect } from "./utils/navigation";
 const Home = lazy(() => import("./pages/Home"));
 const Landing = lazy(() => import("./pages/Landing"));
 const GetStarted = lazy(() => import("./pages/GetStarted"));
@@ -98,6 +100,7 @@ const Marketplace = lazy(() => import("./pages/Marketplace"));
 const MyItems = lazy(() => import("./pages/MyItems"));
 const MyOrders = lazy(() => import("./pages/MyOrders"));
 const BuyDuelCoins = lazy(() => import("./pages/BuyDuelCoins"));
+const Wallet = lazy(() => import("./pages/Wallet"));
 const ProHome = lazy(() => import("./pages/pro/ProHome"));
 const ProDuels = lazy(() => import("./pages/pro/ProDuels"));
 const ProTournaments = lazy(() => import("./pages/pro/ProTournaments"));
@@ -130,8 +133,24 @@ const LegacyLanguageRedirect = () => {
   return null;
 };
 
+/** Old bookmarks keep working; the query string (UTMs, plan, returnTo) follows the redirect. */
+const LegacyRedirect = () => {
+  const location = useLocation();
+  const target = resolveLegacyRedirect(location.pathname, location.search);
+  return target ? <Navigate to={target} replace /> : <NotFound />;
+};
+
 // Componente que redireciona baseado no estado de autenticação
 const HomePage = ({ user }: { user: User | null }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!user || location.pathname !== "/") return;
+    const returnTo = resolveReturnTo(null, location.search);
+    if (returnTo) navigate(returnTo, { replace: true });
+  }, [location.pathname, location.search, navigate, user]);
+
   if (user) return <Home />;
   if (isRunningInsideDiscord()) return <Auth />;
   return <Landing />;
@@ -140,6 +159,11 @@ const HomePage = ({ user }: { user: User | null }) => {
 // Componente que resolve automaticamente o deck builder com base no TCG ativo
 const ActiveDeckBuilderRoute = () => {
   const { activeTcg } = useTcg();
+  const [searchParams] = useSearchParams();
+  const format = searchParams.get("format");
+  if (format === "genesis") return <GenesisDeckBuilder />;
+  if (format === "rush" || format === "rush_duel") return <RushDuelDeckBuilder />;
+  if (format === "advanced") return <DeckBuilder />;
   if (activeTcg === "genesis") return <GenesisDeckBuilder />;
   if (activeTcg === "rush_duel") return <RushDuelDeckBuilder />;
   return <DeckBuilder />;
@@ -219,9 +243,10 @@ const RouterContent = ({ user }: { user: User | null }) => {
         <Route path="/tournaments/:id" element={<TournamentDetail />} />
         <Route path="/tournaments/:id/lobby" element={<TournamentLobby />} />
         <Route path="/matchmaking" element={<RequireDesktop featureName="O matchmaking"><Matchmaking /></RequireDesktop>} />
-        <Route path="/duelcoins" element={<DuelCoins />} />
+        <Route path="/duelcoins" element={<LegacyRedirect />} />
         <Route path="/judge-panel" element={<JudgePanel />} />
-        <Route path="/store" element={<Store />} />
+        <Route path="/store" element={<LegacyRedirect />} />
+        <Route path="/wallet" element={<Wallet />} />
         <Route path="/go-pro" element={<GoPro />} />
         <Route path="/virar-pro" element={<GoPro />} />
         <Route path="/news" element={<News />} />
@@ -229,19 +254,19 @@ const RouterContent = ({ user }: { user: User | null }) => {
         <Route path="/video/:id" element={<VideoShare />} />
         
         <Route path="/deck-builder" element={<ActiveDeckBuilderRoute />} />
-        <Route path="/genesis" element={<GenesisDeckBuilder />} />
-        <Route path="/rush-duel" element={<RushDuelDeckBuilder />} />
-        <Route path="/advanced" element={<DeckBuilder />} />
+        <Route path="/genesis" element={<LegacyRedirect />} />
+        <Route path="/rush-duel" element={<LegacyRedirect />} />
+        <Route path="/advanced" element={<LegacyRedirect />} />
         <Route path="/profile-select" element={<ProfileSelect />} />
-        <Route path="/weekly-tournaments" element={<WeeklyTournaments />} />
-        <Route path="/create-weekly-tournament" element={<CreateWeeklyTournament />} />
+        <Route path="/weekly-tournaments" element={<LegacyRedirect />} />
+        <Route path="/create-weekly-tournament" element={<LegacyRedirect />} />
         <Route path="/my-tournaments" element={<MyTournaments />} />
         <Route path="/tournament-manager" element={<TournamentManager />} />
-        <Route path="/transfer-history" element={<TransferHistory />} />
+        <Route path="/transfer-history" element={<LegacyRedirect />} />
         <Route path="/marketplace" element={<Marketplace />} />
-        <Route path="/my-items" element={<MyItems />} />
-        <Route path="/my-orders" element={<MyOrders />} />
-        <Route path="/buy-duelcoins" element={<BuyDuelCoins />} />
+        <Route path="/my-items" element={<LegacyRedirect />} />
+        <Route path="/my-orders" element={<LegacyRedirect />} />
+        <Route path="/buy-duelcoins" element={<LegacyRedirect />} />
         <Route path="/install-app" element={<InstallApp />} />
         <Route path="/discord-activity" element={<DiscordActivity />} />
 
@@ -369,7 +394,7 @@ const MainAppContent = () => {
         <RouterContent user={user} />
       </div>
       <ProUpsellBanner />
-      <MobileBottomNav />
+      <MobileBottomNav userId={user?.id} />
     </BrowserRouter>
   );
 };

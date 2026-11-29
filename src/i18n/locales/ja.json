@@ -45,7 +45,11 @@
     "musicOn": "音楽をオン",
     "musicOff": "音楽をミュート",
     "deckShort": "デッキ",
-    "mainMenu": "メインメニュー"
+    "mainMenu": "メインメニュー",
+    "groupPlay": "プレイ",
+    "community": "コミュニティ",
+    "marketplace": "マーケット",
+    "wallet": "ウォレット"
   },
   "landing": {
     "tagline": "ビデオ通話付きライブTCGデュエル",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "週間トーナメントはありません",
+    "noWeekly": "週間トーナメントが公開されるとここに表示されます。"
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "動画を選んでください",
       "needTitle": "動画にタイトルを付けてください"
     }
+  },
+  "wallet": {
+    "title": "DuelCoins、アイテム、注文を一か所で管理。",
+    "description": "注文",
+    "orders": "履歴",
+    "history": "週間"
   }
 }

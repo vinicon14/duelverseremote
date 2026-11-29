@@ -45,7 +45,11 @@
     "musicOn": "Muziek aan",
     "musicOff": "Muziek uit",
     "deckShort": "Deck",
-    "mainMenu": "Hoofdmenu"
+    "mainMenu": "Hoofdmenu",
+    "groupPlay": "Spelen",
+    "community": "Community",
+    "marketplace": "Marktplaats",
+    "wallet": "Portemonnee"
   },
   "landing": {
     "tagline": "Live TCG-duels met videogesprek",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "Geen wekelijkse toernooien",
+    "noWeekly": "Wekelijkse toernooien verschijnen hier zodra ze open zijn."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Kies een video",
       "needTitle": "Geef de video een titel"
     }
+  },
+  "wallet": {
+    "title": "Je DuelCoins, items en bestellingen op één plek.",
+    "description": "Bestellingen",
+    "orders": "Geschiedenis",
+    "history": "Wekelijks"
   }
 }

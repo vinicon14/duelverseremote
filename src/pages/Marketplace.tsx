@@ -6,7 +6,7 @@
  * Inclui aba de Anunciantes Terceiros para usuários PRO.
  */
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,39 +33,13 @@ import { Truck, ArrowUpDown } from "lucide-react";
 import { SiteAdSlot } from "@/components/ads/SiteAdSlot";
 import { SessionAdPopup } from "@/components/AdPopup";
 import { Fragment } from "react";
-
-
-interface MarketplaceProduct {
-  id: string;
-  name: string;
-  description: string | null;
-  price_duelcoins: number;
-  image_url: string | null;
-  category: string;
-  product_type: string;
-  stock: number | null;
-  is_active: boolean;
-  seller_id: string | null;
-  is_third_party_seller: boolean;
-  price_brl?: number | null;
-  payment_type?: string;
-  is_approved: boolean;
-  metadata: any;
-}
-
-interface CartItem {
-  product: MarketplaceProduct;
-  quantity: number;
-}
-
-const categoryLabels: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  digital_item: { label: "Item Digital", icon: <Sparkles className="w-3 h-3" />, color: "bg-primary/20 text-primary" },
-  service: { label: "Serviço", icon: <Zap className="w-3 h-3" />, color: "bg-secondary/20 text-secondary" },
-  cosmetic: { label: "Cosmético", icon: <Package className="w-3 h-3" />, color: "bg-accent/20 text-accent" },
-};
+import { categoryLabels } from "@/components/marketplace/categoryLabels";
+import { selectMarketplaceProducts } from "@/utils/marketplace";
+import { EMPTY_PRODUCT, type CartItem, type MarketplaceProduct } from "@/types/marketplace";
 
 export default function Marketplace() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [products, setProducts] = useState<MarketplaceProduct[]>([]);
   const [thirdPartyProducts, setThirdPartyProducts] = useState<MarketplaceProduct[]>([]);
   const [myProducts, setMyProducts] = useState<MarketplaceProduct[]>([]);
@@ -77,7 +51,11 @@ export default function Marketplace() {
   const [purchaseSuccess, setPurchaseSuccess] = useState(false);
   const [filter, setFilter] = useState<string>("all");
   const [view, setView] = useState<"shop" | "physical" | "my-products" | "seller-orders">("shop");
-  const [origin, setOrigin] = useState<"all" | "official" | "third-party">("all");
+  const requestedSource = searchParams.get("source");
+  const initialOrigin = requestedSource === "official" || requestedSource === "third-party"
+    ? requestedSource
+    : "all";
+  const [origin, setOrigin] = useState<"all" | "official" | "third-party">(initialOrigin);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"recent" | "price_asc" | "price_desc" | "name">("recent");
   const { toast } = useToast();
@@ -156,18 +134,7 @@ export default function Marketplace() {
       fileInputRef.current.value = '';
     }
   };
-  const [newProduct, setNewProduct] = useState({
-    name: "",
-    description: "",
-    price_duelcoins: 0,
-    price_brl: 0,
-    payment_type: "duelcoins",
-    category: "digital_item",
-    product_type: "one_time",
-    stock: null as number | null,
-    image_url: "",
-    item_type: "" as string,
-  });
+  const [newProduct, setNewProduct] = useState({ ...EMPTY_PRODUCT });
 
   useEffect(() => {
     fetchProducts();
@@ -492,18 +459,7 @@ export default function Marketplace() {
       if (data) {
         toast({ title: "Produto enviado! ✅", description: "Aguardando aprovação do administrador." });
         setCreateProductDialogOpen(false);
-        setNewProduct({
-          name: "",
-          description: "",
-          price_duelcoins: 0,
-          price_brl: 0,
-          payment_type: "duelcoins",
-          category: "digital_item",
-          product_type: "one_time",
-          stock: null,
-          image_url: "",
-          item_type: "",
-        });
+        setNewProduct({ ...EMPTY_PRODUCT });
         setImagePreview(null);
         fetchMyProducts();
         fetchProducts();
@@ -558,32 +514,11 @@ export default function Marketplace() {
     }
   }, [isPro, user]);
 
-  const sortProducts = (a: any, b: any) => {
-    if (sortBy === "price_asc") return a.price_duelcoins - b.price_duelcoins;
-    if (sortBy === "price_desc") return b.price_duelcoins - a.price_duelcoins;
-    if (sortBy === "name") return a.name.localeCompare(b.name);
-    return String(b.created_at || "").localeCompare(String(a.created_at || ""));
-  };
-
-  const filteredProducts = products.filter(p => {
-    const matchesFilter = filter === "all" || p.category === filter;
-    const matchesSearch = !searchQuery.trim() || p.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesSearch;
-  }).sort((a, b) => sortProducts(a, b));
-
-  const filteredThirdParty = thirdPartyProducts.filter(p => {
-    const matchesFilter = filter === "all" || p.category === filter;
-    const matchesSearch = !searchQuery.trim() || p.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesSearch && p.is_approved;
-  }).sort((a, b) => sortProducts(a, b));
-
-  // Lista unificada: produtos oficiais + de vendedores em uma só grade
-  const combinedProducts = [
-    ...filteredProducts.map(p => ({ product: p, isThirdParty: false })),
-    ...filteredThirdParty.map(p => ({ product: p, isThirdParty: true })),
-  ].filter(x => origin === "all" || (origin === "official" ? !x.isThirdParty : x.isThirdParty));
-
-  const categories = ["all", ...Array.from(new Set([...products, ...thirdPartyProducts].map(p => p.category)))];
+  const { filteredProducts, filteredThirdParty, combinedProducts, categories } = selectMarketplaceProducts(
+    products,
+    thirdPartyProducts,
+    { filter, searchQuery, sortBy, origin },
+  );
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -593,7 +528,7 @@ export default function Marketplace() {
         <SessionAdPopup />
         {/* Tab Navigation */}
         <div className="flex gap-2 mb-6 flex-wrap">
-          <Button variant="outline" onClick={() => navigate('/store')}>
+          <Button variant="outline" onClick={() => navigate('/marketplace?source=official')}>
             <StoreIcon className="w-4 h-4 mr-2" />
             {t('store.proPlans', 'Pro Plans')}
           </Button>
@@ -602,7 +537,7 @@ export default function Marketplace() {
             {t('marketplace.title')}
           </Button>
           {isPro && (
-            <Button variant="outline" onClick={() => navigate('/my-items')}>
+            <Button variant="outline" onClick={() => navigate('/wallet?tab=items')}>
               <Tag className="w-4 h-4 mr-2" />
               {t('nav.myItems')}
             </Button>
@@ -716,7 +651,7 @@ export default function Marketplace() {
               </SheetContent>
             </Sheet>
 
-            <Button variant="outline" onClick={() => navigate("/my-orders")} className="gap-2">
+            <Button variant="outline" onClick={() => navigate("/wallet?tab=orders")} className="gap-2">
               <Package className="w-4 h-4" />
               {t("orders.title")}
             </Button>

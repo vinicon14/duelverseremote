@@ -1,39 +1,52 @@
 /**
  * DuelVerse - Barra inferior de navegação no celular
- * Acesso rápido às 5 áreas principais.
+ * Cinco destinos principais, com Party no dock próprio para não sobrepor os controles de vídeo.
  */
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Swords, Trophy, Layers, Store, User } from "lucide-react";
+import { Swords, PartyPopper, Layers, Trophy, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
+type Translate = (key: string, fallback?: string) => string;
 
 const HIDDEN_PREFIXES = [
   "/duel/", "/duel-room", "/duelroom", "/join-duel", "/join/", "/party/", "/auth", "/comece", "/go-pro",
   "/phone-camera", "/phone-connect", "/arena", "/spectate",
 ];
 
-export function MobileBottomNav() {
+const NAV_ITEMS = [
+  { to: "/duels", icon: Swords, key: "nav.duels", fallback: "Duelos" },
+  { to: "/party", icon: PartyPopper, key: "nav.party", fallback: "Party" },
+  { to: "/deck-builder", icon: Layers, key: "nav.deckShort", fallback: "Deck" },
+  { to: "/tournaments", icon: Trophy, key: "nav.tournaments", fallback: "Torneios" },
+  { to: "/profile", icon: User, key: "nav.profile", fallback: "Perfil" },
+] as const;
+
+/** Single source of truth for the five mobile destinations and their order. */
+export const createMobileNavItems = (t: Translate) =>
+  NAV_ITEMS.map(({ to, icon, key, fallback }) => ({ to, icon, label: t(key, fallback) }));
+
+/** The bar belongs to the logged-in dashboard, never to public landing or rooms with their own controls. */
+export const shouldShowMobileBottomNav = (pathname: string, userId?: string | null) => {
+  if (!userId) return false;
+  if (HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
+  if (/^\/tournaments\/[^/]+\/lobby/.test(pathname)) return false;
+  return true;
+};
+
+export function MobileBottomNav({ userId }: { userId?: string | null }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const hidden =
-    pathname === "/" ||
-    HIDDEN_PREFIXES.some((p) => pathname.startsWith(p)) ||
-    /^\/tournaments\/[^/]+\/lobby/.test(pathname);
+  const visible = shouldShowMobileBottomNav(pathname, userId);
 
   useEffect(() => {
-    document.body.classList.toggle("has-mobile-bottom-nav", !hidden);
+    document.body.classList.toggle("has-mobile-bottom-nav", visible);
     return () => document.body.classList.remove("has-mobile-bottom-nav");
-  }, [hidden]);
+  }, [visible]);
 
-  if (hidden) return null;
+  if (!visible) return null;
 
-  const items = [
-    { to: "/duels", icon: Swords, label: t("nav.duels") },
-    { to: "/tournaments", icon: Trophy, label: t("nav.tournaments") },
-    { to: "/deck-builder", icon: Layers, label: t("nav.deckShort", "Deck") },
-    { to: "/store", icon: Store, label: t("nav.store") },
-    { to: "/profile", icon: User, label: t("nav.profile") },
-  ];
+  const items = createMobileNavItems(t as Translate);
 
   return (
     <nav

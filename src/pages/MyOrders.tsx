@@ -40,7 +40,7 @@ export const ORDER_STATUS_STYLES: Record<string, string> = {
   cancelled: "bg-destructive/20 text-destructive",
 };
 
-export default function MyOrders() {
+export default function MyOrders({ embedded = false }: { embedded?: boolean } = {}) {
   const { t, i18n } = useTranslation();
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,7 +77,7 @@ export default function MyOrders() {
 
   return (
     <div className="min-h-screen bg-transparent">
-      <Navbar />
+      {!embedded && <Navbar />}
       <main className="container mx-auto px-4 py-8 pt-24 max-w-4xl">
         <div className="flex items-center gap-3 mb-6">
           <Package className="w-7 h-7 text-primary" />

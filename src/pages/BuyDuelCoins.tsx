@@ -53,7 +53,7 @@ interface PixData {
   payment_id: string;
 }
 
-export default function BuyDuelCoins() {
+export default function BuyDuelCoins({ embedded = false }: { embedded?: boolean } = {}) {
   useBanCheck();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -298,7 +298,7 @@ export default function BuyDuelCoins() {
   if (loading) {
     return (
       <div className="min-h-screen bg-transparent">
-        <Navbar />
+        {!embedded && <Navbar />}
         <div className="flex items-center justify-center pt-32">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
@@ -308,7 +308,7 @@ export default function BuyDuelCoins() {
 
   return (
     <div className="min-h-screen bg-transparent">
-      <Navbar />
+      {!embedded && <Navbar />}
       <main className="container mx-auto px-4 py-8 pt-24">
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="text-center space-y-2">

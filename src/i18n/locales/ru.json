@@ -45,7 +45,11 @@
     "musicOn": "Включить музыку",
     "musicOff": "Выключить музыку",
     "deckShort": "Колода",
-    "mainMenu": "Главное меню"
+    "mainMenu": "Главное меню",
+    "groupPlay": "Играть",
+    "community": "Сообщество",
+    "marketplace": "Маркетплейс",
+    "wallet": "Кошелёк"
   },
   "landing": {
     "tagline": "Живые TCG-дуэли с видеозвонком",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "Нет еженедельных турниров",
+    "noWeekly": "Еженедельные турниры появятся здесь, когда будут открыты."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Выберите видео",
       "needTitle": "Укажите название видео"
     }
+  },
+  "wallet": {
+    "title": "Ваши DuelCoins, предметы и заказы в одном месте.",
+    "description": "Заказы",
+    "orders": "История",
+    "history": "Еженедельные"
   }
 }

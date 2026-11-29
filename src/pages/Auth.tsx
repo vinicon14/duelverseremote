@@ -25,7 +25,7 @@ import { setAppLanguage } from "@/i18n";
 import { SEOHead } from "@/components/SEOHead";
 import { isDiscordEmbedded, isRunningInsideDiscord } from "@/utils/discordEmbed";
 import { TwoFactorChallenge } from "@/components/TwoFactorChallenge";
-import { resolveReturnTo } from "@/utils/returnTo";
+import { buildAuthRedirectUrl, buildDiscordReturnPath, resolveReturnTo } from "@/utils/returnTo";
 
 const DiscordIcon = ({ className = "" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 127.14 96.36" aria-hidden="true" fill="currentColor">
@@ -71,7 +71,7 @@ const Auth = () => {
         body: JSON.stringify({
           mode: 'login',
           origin: window.location.origin,
-          returnPath: '/auth?redirect=duels',
+          returnPath: buildDiscordReturnPath(returnTo),
         }),
       });
 
@@ -266,7 +266,7 @@ const Auth = () => {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/`,
+          redirectTo: buildAuthRedirectUrl(window.location.origin, returnTo),
           queryParams: {
             access_type: 'offline',
             prompt: 'select_account',

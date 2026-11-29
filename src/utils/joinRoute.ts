@@ -17,3 +17,39 @@ export const decideJoinRoute = (i: {
   if (i.duelExists === "error") return "error";
   return i.duelExists ? "enter" : "missing";
 };
+
+/** Reads private data only after login and turns network failures into a retryable state. */
+export const resolveJoinDecision = async (i: {
+  duelId?: string;
+  isNative: boolean;
+  isDiscord: boolean;
+  getSession: () => Promise<boolean>;
+  checkDuel: (duelId: string) => Promise<boolean>;
+}): Promise<JoinDecision> => {
+  if (!i.duelId) return "missing";
+  if (i.isNative) return "enter";
+
+  try {
+    const hasSession = await i.getSession();
+    if (!hasSession) {
+      return decideJoinRoute({
+        hasDuelId: true,
+        hasSession: false,
+        isNative: false,
+        isDiscord: i.isDiscord,
+        duelExists: null,
+      });
+    }
+
+    const duelExists = await i.checkDuel(i.duelId);
+    return decideJoinRoute({
+      hasDuelId: true,
+      hasSession: true,
+      isNative: false,
+      isDiscord: i.isDiscord,
+      duelExists,
+    });
+  } catch {
+    return "error";
+  }
+};

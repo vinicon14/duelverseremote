@@ -45,7 +45,11 @@
     "musicOn": "تشغيل الموسيقى",
     "musicOff": "كتم الموسيقى",
     "deckShort": "المجموعة",
-    "mainMenu": "القائمة الرئيسية"
+    "mainMenu": "القائمة الرئيسية",
+    "groupPlay": "العب",
+    "community": "المجتمع",
+    "marketplace": "السوق",
+    "wallet": "المحفظة"
   },
   "landing": {
     "tagline": "مبارزات TCG مباشرة بمكالمة فيديو",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "لا توجد بطولات أسبوعية",
+    "noWeekly": "ستظهر البطولات الأسبوعية هنا عند فتحها."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "اختر فيديو",
       "needTitle": "أضف عنوانًا للفيديو"
     }
+  },
+  "wallet": {
+    "title": "عملاتك وعناصرك وطلباتك في مكان واحد.",
+    "description": "الطلبات",
+    "orders": "السجل",
+    "history": "الأسبوعية"
   }
 }

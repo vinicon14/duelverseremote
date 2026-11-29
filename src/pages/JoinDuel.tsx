@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { detectPlatform } from "@/utils/platformDetection";
-import { decideJoinRoute, type JoinDecision } from "@/utils/joinRoute";
+import { resolveJoinDecision, type JoinDecision } from "@/utils/joinRoute";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Swords, AlertTriangle, SearchX } from "lucide-react";
@@ -21,20 +21,20 @@ const JoinDuel = () => {
     setStatus("checking");
     const platform = detectPlatform();
     const isDiscord = /Discord/i.test(navigator.userAgent || "");
-    const { data: { session } } = await supabase.auth.getSession();
-
-    let duelExists: boolean | "error" | null = null;
-    if (duelId && session?.user && !platform.isNativeApp) {
-      const { data, error } = await supabase.from("live_duels").select("id").eq("id", duelId).maybeSingle();
-      duelExists = error ? "error" : !!data;
-    }
-
-    const decision = decideJoinRoute({
-      hasDuelId: !!duelId,
-      hasSession: !!session?.user,
+    const decision = await resolveJoinDecision({
+      duelId,
       isNative: platform.isNativeApp,
       isDiscord,
-      duelExists,
+      getSession: async () => {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        return !!data.session?.user;
+      },
+      checkDuel: async (id) => {
+        const { data, error } = await supabase.from("live_duels").select("id").eq("id", id).maybeSingle();
+        if (error) throw error;
+        return !!data;
+      },
     });
     if (decision === "enter") {
       navigate(`/duel/${duelId}`, { replace: true });

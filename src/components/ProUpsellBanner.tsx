@@ -13,7 +13,7 @@ import { trackEvent } from "@/utils/analytics";
 
 const KEY = "dv_pro_upsell_dismissed_at";
 const INTERVAL = 3 * 24 * 60 * 60 * 1000;
-const SHOW_ON = ["/duels", "/tournaments", "/store", "/gallery", "/ranking", "/deck-builder", "/profile", "/my-items"];
+const SHOW_ON = ["/duels", "/tournaments", "/marketplace", "/gallery", "/ranking", "/deck-builder", "/profile", "/wallet"];
 
 export function ProUpsellBanner() {
   const { t } = useTranslation();

@@ -45,7 +45,11 @@
     "musicOn": "Turn music on",
     "musicOff": "Mute music",
     "deckShort": "Deck",
-    "mainMenu": "Main menu"
+    "mainMenu": "Main menu",
+    "groupPlay": "Play",
+    "community": "Community",
+    "marketplace": "Marketplace",
+    "wallet": "Wallet"
   },
   "landing": {
     "tagline": "Live TCG duels with video chat",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "No weekly tournaments",
+    "noWeekly": "Weekly tournaments appear here when they are open."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Choose a video",
       "needTitle": "Give the video a title"
     }
+  },
+  "wallet": {
+    "title": "Your DuelCoins, items and orders in one place.",
+    "description": "Orders",
+    "orders": "History",
+    "history": "Weekly"
   }
 }

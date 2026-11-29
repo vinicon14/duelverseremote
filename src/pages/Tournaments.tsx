@@ -6,7 +6,7 @@
  * Usuários podem criar, participar e gerenciar torneios.
  */
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/Navbar";
@@ -38,6 +38,8 @@ const Tournaments = () => {
   useBanCheck();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const defaultTab = searchParams.get("mode") === "weekly" ? "weekly" : "upcoming";
   const { toast } = useToast();
   const { isAdmin } = useAdmin();
   const { isPro } = useAccountType();
@@ -167,7 +169,7 @@ const Tournaments = () => {
           variant: "destructive",
         });
         if (isNoBalance) {
-          setTimeout(() => navigate('/buy-duelcoins'), 1500);
+          setTimeout(() => navigate('/wallet?tab=buy'), 1500);
         }
         return;
       }
@@ -197,7 +199,7 @@ const Tournaments = () => {
         variant: "destructive",
       });
       if (isNoBalance) {
-        setTimeout(() => navigate('/buy-duelcoins'), 1500);
+        setTimeout(() => navigate('/wallet?tab=buy'), 1500);
       }
     } finally {
       setLoading(false);
@@ -214,6 +216,7 @@ const Tournaments = () => {
   const upcomingTournaments = tournaments.filter(t => t.status === 'upcoming');
   const activeTournaments = tournaments.filter(t => t.status === 'active');
   const completedTournaments = tournaments.filter(t => t.status === 'completed');
+  const weeklyTournaments = tournaments.filter(t => t.is_weekly);
 
   if (isStaticPrerender || (authChecked && !currentUser)) {
     return (
@@ -342,8 +345,8 @@ const Tournaments = () => {
           )}
         </div>
 
-        <Tabs defaultValue="upcoming" className="space-y-4 sm:space-y-6 animate-fade-in-up delay-150">
-          <TabsList className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex">
+        <Tabs defaultValue={defaultTab} className="space-y-4 sm:space-y-6 animate-fade-in-up delay-150">
+          <TabsList className="w-full sm:w-auto grid grid-cols-4 sm:inline-flex">
             <TabsTrigger value="upcoming" className="text-xs sm:text-sm">
               {t('tournaments.tabUpcoming', { count: upcomingTournaments.length })}
             </TabsTrigger>
@@ -352,6 +355,9 @@ const Tournaments = () => {
             </TabsTrigger>
             <TabsTrigger value="completed" className="text-xs sm:text-sm">
               {t('tournaments.tabCompleted', { count: completedTournaments.length })}
+            </TabsTrigger>
+            <TabsTrigger value="weekly" className="text-xs sm:text-sm">
+              {t('tournaments.tabWeekly', 'Semanais')}
             </TabsTrigger>
           </TabsList>
 
@@ -416,6 +422,24 @@ const Tournaments = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {completedTournaments.map(tournament => (
                   <TournamentCard key={tournament.id} tournament={tournament} />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="weekly">
+            {weeklyTournaments.length === 0 ? (
+              <Card className="card-mystic text-center py-12">
+                <Trophy className="w-16 h-16 mx-auto text-primary/50 mb-4" />
+                <h2 className="text-xl font-semibold mb-2">{t('tournaments.noWeekly', 'Nenhum torneio semanal')}</h2>
+                <p className="text-muted-foreground">
+                  {t('tournaments.noWeeklyDesc', 'Os torneios semanais aparecem aqui quando estiverem abertos.')}
+                </p>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {weeklyTournaments.map(tournament => (
+                  <TournamentCard key={tournament.id} tournament={tournament} onJoin={joinTournament} />
                 ))}
               </div>
             )}

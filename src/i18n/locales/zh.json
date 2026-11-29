@@ -45,7 +45,11 @@
     "musicOn": "开启音乐",
     "musicOff": "静音音乐",
     "deckShort": "卡组",
-    "mainMenu": "主菜单"
+    "mainMenu": "主菜单",
+    "groupPlay": "游玩",
+    "community": "社区",
+    "marketplace": "市场",
+    "wallet": "钱包"
   },
   "landing": {
     "tagline": "带视频通话的实时 TCG 决斗",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "没有每周赛事",
+    "noWeekly": "每周赛事开放时会显示在这里。"
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "请选择视频",
       "needTitle": "请为视频添加标题"
     }
+  },
+  "wallet": {
+    "title": "在一个地方管理您的 DuelCoins、物品和订单。",
+    "description": "订单",
+    "orders": "历史",
+    "history": "每周"
   }
 }

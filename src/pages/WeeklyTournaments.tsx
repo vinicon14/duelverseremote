@@ -170,7 +170,7 @@ const WeeklyTournaments = () => {
             </div>
           </div>
           <Button
-            onClick={() => navigate("/create-weekly-tournament")}
+            onClick={() => navigate("/create-tournament")}
             className="btn-mystic text-white"
           >
             <Plus className="w-4 h-4 mr-2" />
@@ -207,7 +207,7 @@ const WeeklyTournaments = () => {
               {t('weeklyTournaments.emptyDesc')}
             </p>
             <Button
-              onClick={() => navigate("/create-weekly-tournament")}
+              onClick={() => navigate("/create-tournament")}
               className="btn-mystic text-white"
             >
               <Plus className="w-4 h-4 mr-2" />

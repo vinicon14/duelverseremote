@@ -45,7 +45,11 @@
     "musicOn": "Attiva musica",
     "musicOff": "Disattiva musica",
     "deckShort": "Mazzo",
-    "mainMenu": "Menu principale"
+    "mainMenu": "Menu principale",
+    "groupPlay": "Gioca",
+    "community": "Community",
+    "marketplace": "Marketplace",
+    "wallet": "Portafoglio"
   },
   "landing": {
     "tagline": "Duelli TCG in diretta con videochiamata",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "Nessun torneo settimanale",
+    "noWeekly": "I tornei settimanali appaiono qui quando sono aperti."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Scegli un video",
       "needTitle": "Dai un titolo al video"
     }
+  },
+  "wallet": {
+    "title": "I tuoi DuelCoins, oggetti e ordini in un unico posto.",
+    "description": "Ordini",
+    "orders": "Cronologia",
+    "history": "Settimanali"
   }
 }

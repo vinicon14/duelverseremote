@@ -45,7 +45,11 @@
     "musicOn": "Musik an",
     "musicOff": "Musik aus",
     "deckShort": "Deck",
-    "mainMenu": "Hauptmenü"
+    "mainMenu": "Hauptmenü",
+    "groupPlay": "Spielen",
+    "community": "Community",
+    "marketplace": "Marktplatz",
+    "wallet": "Wallet"
   },
   "landing": {
     "tagline": "Live-TCG-Duelle mit Videoanruf",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "Keine wöchentlichen Turniere",
+    "noWeekly": "Wöchentliche Turniere erscheinen hier, sobald sie offen sind."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Wähle ein Video",
       "needTitle": "Gib dem Video einen Titel"
     }
+  },
+  "wallet": {
+    "title": "Deine DuelCoins, Gegenstände und Bestellungen an einem Ort.",
+    "description": "Bestellungen",
+    "orders": "Verlauf",
+    "history": "Wöchentlich"
   }
 }

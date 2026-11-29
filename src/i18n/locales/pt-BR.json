@@ -45,7 +45,11 @@
     "musicOn": "Ativar música",
     "musicOff": "Silenciar música",
     "deckShort": "Deck",
-    "mainMenu": "Menu principal"
+    "mainMenu": "Menu principal",
+    "groupPlay": "Jogar",
+    "community": "Comunidade",
+    "marketplace": "Marketplace",
+    "wallet": "Carteira"
   },
   "landing": {
     "tagline": "Duelos de TCG ao vivo com chat de vídeo",
@@ -340,7 +344,9 @@
     "noBalance": "Saldo insuficiente",
     "noBalanceDesc": "Você não tem DuelCoins suficientes para se inscrever.",
     "errorJoin": "Erro ao se inscrever",
-    "joinSuccess": "Inscrição realizada!"
+    "joinSuccess": "Inscrição realizada!",
+    "tabWeekly": "Nenhum torneio semanal",
+    "noWeekly": "Os torneios semanais aparecem aqui quando estiverem abertos."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Escolha um vídeo",
       "needTitle": "Dê um título ao vídeo"
     }
+  },
+  "wallet": {
+    "title": "Seus DuelCoins, itens e pedidos em um só lugar.",
+    "description": "Pedidos",
+    "orders": "Histórico",
+    "history": "Semanais"
   }
 }

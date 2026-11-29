@@ -27,6 +27,7 @@ import { OnlineUsersCounter } from "@/components/OnlineUsersCounter";
 import { TcgSwitcher } from "@/components/TcgSwitcher";
 import { useTcg } from "@/contexts/TcgContext";
 import { useTranslation } from "react-i18next";
+import { NAV_GROUPS } from "@/utils/navigation";
 
 export const Navbar = () => {
   const { t } = useTranslation();
@@ -107,47 +108,90 @@ export const Navbar = () => {
     navigate('/auth');
   };
 
-  const allLinks = [
-    { to: "/duels", icon: Swords, label: t('nav.duels'), main: true },
-    { to: "/party", icon: PartyPopper, label: t('nav.party', 'Party'), main: true },
-    { to: "/tournaments", icon: Trophy, label: t('nav.tournaments'), main: true },
-    { to: "/deck-builder", icon: Layers, label: t('nav.deckBuilder'), main: true },
-    { to: "/ranking", icon: BarChart3, label: t('nav.ranking'), main: true },
-    { to: "/store", icon: Store, label: t('nav.store'), main: true },
-    { to: "/gallery", icon: Video, label: t('nav.gallery'), main: true },
-    { to: "/matchmaking", icon: Zap, label: t('nav.matchmaking'), desktopOnly: true },
-    { to: "/friends", icon: Users, label: t('nav.friends') },
-    { to: "/news", icon: Newspaper, label: t('nav.news') },
-    { to: "/duelcoins", icon: Coins, label: t('nav.duelcoins') },
-    { to: "/my-items", icon: Gift, label: t('nav.myItems') },
+  const groupIcons: Record<string, any> = {
+    play: Swords,
+    tournaments: Trophy,
+    deck: Layers,
+    shop: Store,
+    community: Users,
+  };
+  const itemIcons: Record<string, any> = {
+    "/duels": Swords,
+    "/party": PartyPopper,
+    "/matchmaking": Zap,
+    "/tournaments": Trophy,
+    "/my-tournaments": Users,
+    "/create-tournament": Trophy,
+    "/deck-builder": Layers,
+    "/profile-select": User,
+    "/marketplace": Store,
+    "/wallet": Coins,
+    "/go-pro": Crown,
+    "/ranking": BarChart3,
+    "/gallery": Video,
+    "/friends": Users,
+    "/news": Newspaper,
+  };
+
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    label: t(group.labelKey, group.id),
+    items: group.items.map((item) => ({ ...item, label: t(item.labelKey, item.defaultValue) })),
+  }));
+
+  const extraLinks = [
     ...(isAdmin ? [{ to: "/admin", icon: Shield, label: t('nav.admin') }] : []),
     ...(isJudge ? [{ to: "/judge-panel", icon: Scale, label: t('nav.judge') }] : []),
-  ] as { to: string; icon: any; label: string; main?: boolean; desktopOnly?: boolean }[];
+  ];
 
   const NavLinks = ({ mobile = false }: { mobile?: boolean }) => {
-    const btnClass = mobile 
+    const btnClass = mobile
       ? "text-foreground hover:text-primary w-full justify-start h-11 text-base"
-      : "text-foreground hover:text-primary";
-    const renderLink = (l: typeof allLinks[number]) => (
-      <Link key={l.to} to={l.to}>
-        <Button variant="ghost" className={btnClass}>
-          <l.icon className="mr-2 h-4 w-4" />
-          {l.label}
-        </Button>
-      </Link>
-    );
-    if (!mobile) return <>{allLinks.map(renderLink)}</>;
-    const main = allLinks.filter(l => l.main);
-    const more = allLinks.filter(l => !l.main && !l.desktopOnly);
+      : "text-foreground hover:text-primary whitespace-nowrap";
+
+    const renderLink = (item: { to: string; label: string }, icon: any) => {
+      const Icon = icon;
+      return (
+        <Link key={item.to} to={item.to}>
+          <Button variant="ghost" className={btnClass}>
+            {Icon && <span className="mr-2 inline-flex"><Icon className="h-4 w-4" /></span>}
+            {item.label}
+          </Button>
+        </Link>
+      );
+    };
+
+    if (!mobile) {
+      return (
+        <>
+          {groups.map((group) => (
+            <div key={group.id} className="flex items-center space-x-1 min-w-max">
+              <span className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {group.label}
+              </span>
+              {group.items.map((item) => renderLink(item, itemIcons[item.to]))}
+            </div>
+          ))}
+          {extraLinks.map((link) => renderLink(link, link.icon))}
+        </>
+      );
+    }
+
     return (
       <>
-        {main.map(renderLink)}
-        <details className="group">
-          <summary className="list-none cursor-pointer h-11 flex items-center px-4 text-sm text-muted-foreground">
-            {t('nav.more', 'Mais')} <span className="ml-auto transition-transform group-open:rotate-180">▾</span>
-          </summary>
-          <div className="flex flex-col space-y-1">{more.map(renderLink)}</div>
-        </details>
+        {groups.map((group) => {
+          const GroupIcon = groupIcons[group.id];
+          return (
+          <div key={group.id} className="space-y-0.5">
+            <div className="flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {groupIcons[group.id] && <GroupIcon className="h-3 w-3" />}
+              {group.label}
+            </div>
+            {group.items.map((item) => renderLink(item, itemIcons[item.to]))}
+          </div>
+          );
+        })}
+        {extraLinks.map((link) => renderLink(link, link.icon))}
       </>
     );
   };

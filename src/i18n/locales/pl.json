@@ -45,7 +45,11 @@
     "musicOn": "Włącz muzykę",
     "musicOff": "Wycisz muzykę",
     "deckShort": "Talia",
-    "mainMenu": "Menu główne"
+    "mainMenu": "Menu główne",
+    "groupPlay": "Graj",
+    "community": "Społeczność",
+    "marketplace": "Rynek",
+    "wallet": "Portfel"
   },
   "landing": {
     "tagline": "Pojedynki TCG na żywo z rozmową wideo",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "Brak tygodniowych turniejów",
+    "noWeekly": "Tygodniowe turnieje pojawią się tutaj, gdy zostaną otwarte."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Wybierz wideo",
       "needTitle": "Nadaj tytuł wideo"
     }
+  },
+  "wallet": {
+    "title": "Twoje DuelCoins, przedmioty i zamówienia w jednym miejscu.",
+    "description": "Zamówienia",
+    "orders": "Historia",
+    "history": "Tygodniowe"
   }
 }

@@ -26,6 +26,7 @@ import { Top4Bracket } from "@/components/tournament/Top4Bracket";
 
 import { useAdmin } from "@/hooks/useAdmin";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { canGenerateNextRound, getRoundLabel, getStatusColor, isReadyForCompletion } from "@/utils/tournament";
 
 const TournamentDetail = () => {
   const { id } = useParams();
@@ -42,21 +43,6 @@ const TournamentDetail = () => {
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [selectedReportMatch, setSelectedReportMatch] = useState<any>(null);
   const [regenFromRound, setRegenFromRound] = useState<number | null>(null);
-
-  // Helper para verificar se o torneio está pronto para finalização
-  const isReadyForCompletion = () => {
-    if (!tournament || !matches.length) return false;
-    
-    const currentRound = tournament.current_round;
-    const totalRounds = tournament.total_rounds;
-    
-    if (currentRound !== totalRounds) return false;
-    
-    const finalRoundMatches = matches.filter(m => m.round === currentRound);
-    if (finalRoundMatches.length === 0) return false;
-    
-    return finalRoundMatches.every(m => m.status === 'completed');
-  };
 
   useEffect(() => {
     checkAuth();
@@ -258,15 +244,6 @@ const TournamentDetail = () => {
       .eq('id', id);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'upcoming': return 'bg-blue-500/20 text-blue-400';
-      case 'active': return 'bg-green-500/20 text-green-400';
-      case 'completed': return 'bg-gray-500/20 text-gray-400';
-      default: return 'bg-gray-500/20 text-gray-400';
-    }
-  };
-
   const challengeOpponent = async (opponentId: string) => {
     if (!currentUser || !id) return;
 
@@ -407,23 +384,6 @@ const TournamentDetail = () => {
     }
   };
 
-
-
-  // Verifica se a rodada atual está totalmente concluída e há próxima rodada
-  const canGenerateNextRound = () => {
-    if (!tournament || !matches.length) return false;
-    if (tournament.status !== 'active') return false;
-    const currentRound = tournament.current_round || 1;
-    const totalRounds = tournament.total_rounds || 1;
-    const isSwissTop4 = tournament.tournament_type === 'swiss_top4';
-    const lastRound = isSwissTop4 ? totalRounds + 2 : totalRounds;
-    if (currentRound >= lastRound) return false;
-    const currentRoundMatches = matches.filter(m => m.round === currentRound);
-    if (currentRoundMatches.length === 0) return false;
-    const allCompleted = currentRoundMatches.every(m => m.status === 'completed');
-    const hasNextAlready = matches.some(m => m.round === currentRound + 1);
-    return allCompleted && !hasNextAlready;
-  };
 
 
   const generateNextRound = async () => {
@@ -722,7 +682,7 @@ const TournamentDetail = () => {
                               variant: "destructive",
                             });
                             if (isNoBalance) {
-                              setTimeout(() => navigate('/buy-duelcoins'), 1500);
+                              setTimeout(() => navigate('/wallet?tab=buy'), 1500);
                             }
                             setLoading(false);
                             return;
@@ -752,7 +712,7 @@ const TournamentDetail = () => {
                             variant: "destructive",
                           });
                           if (isNoBalance) {
-                            setTimeout(() => navigate('/buy-duelcoins'), 1500);
+                            setTimeout(() => navigate('/wallet?tab=buy'), 1500);
                           }
                         } finally {
                           setLoading(false);
@@ -777,7 +737,7 @@ const TournamentDetail = () => {
                 
                 {tournament.status === 'active' && tournament.created_by === currentUser?.id && (
                   <>
-                    {isReadyForCompletion() && (
+                    {isReadyForCompletion(tournament, matches) && (
                       <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
                         <p className="text-sm text-yellow-600 font-medium">
                           🏆 Todas as partidas da final foram completadas!
@@ -825,17 +785,7 @@ const TournamentDetail = () => {
                 ? (currentRound > swissRounds ? 'FASE 2 — TOP 4 / MATA-MATA' : 'FASE 1 — SISTEMA SUÍÇO')
                 : null;
 
-              const getRoundLabel = (round: number) => {
-                if (isSwissTop4) {
-                  if (round === swissRounds + 2) return '🏆 Final (Top 4)';
-                  if (round === swissRounds + 1) return 'Semifinais (Top 4)';
-                  return `Rodada Suíça ${round}`;
-                }
-                if (round === totalRounds) return '🏆 Final';
-                if (round === totalRounds - 1) return 'Semifinal';
-                if (round === totalRounds - 2) return 'Quartas de Final';
-                return `Rodada ${round}`;
-              };
+              const roundLabelContext = { isSwissTop4, swissRounds, totalRounds };
 
               return (
                 <Card className="card-mystic overflow-hidden">
@@ -856,7 +806,7 @@ const TournamentDetail = () => {
 
                       {tournament.status === 'active' && tournament.created_by === currentUser?.id && (
                         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                          {canGenerateNextRound() && (
+                          {canGenerateNextRound(tournament, matches) && (
                             <Button
                               size="sm"
                               onClick={generateNextRound}
@@ -926,7 +876,7 @@ const TournamentDetail = () => {
                                   <h4 className={`font-bold text-sm sm:text-base uppercase tracking-wider ${
                                     isCurrentRound ? 'text-primary' : isPastRound ? 'text-muted-foreground' : 'text-foreground/60'
                                   }`}>
-                                    {getRoundLabel(round)}
+                                    {getRoundLabel(round, roundLabelContext)}
                                   </h4>
                                   <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 md:mt-1">
                                     {roundMatches.length} {roundMatches.length === 1 ? 'partida' : 'partidas'}

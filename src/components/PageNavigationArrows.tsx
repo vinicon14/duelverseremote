@@ -11,8 +11,8 @@ const MAIN_ROUTES = [
   '/friends',
   '/ranking',
   '/deck-builder',
-  '/store',
-  '/my-items'
+  '/marketplace',
+  '/wallet'
 ];
 
 export function PageNavigationArrows() {

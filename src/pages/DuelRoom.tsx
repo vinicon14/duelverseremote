@@ -42,6 +42,7 @@ import { MobileArenaLayout } from "@/components/duel/mobile/MobileArenaLayout";
 import { DuelRoomAudioControls } from "@/components/duel/DuelRoomAudioControls";
 import { CoinFlip } from "@/components/duel/CoinFlip";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { formatDuelTime, type PlayerKey } from "@/utils/duelRoom";
 
 const DuelRoom = () => {
   useBanCheck(); // Proteger contra usuários banidos
@@ -481,12 +482,6 @@ const DuelRoom = () => {
     }, 1000);
   };
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
   
 
 
@@ -692,7 +687,7 @@ const DuelRoom = () => {
     }
   };
 
-  const updateLP = async (player: 'player1' | 'player2' | 'player3' | 'player4', amount: number) => {
+  const updateLP = async (player: PlayerKey, amount: number) => {
     if (!id) return;
     const lpMap = { player1: player1LP, player2: player2LP, player3: player3LP, player4: player4LP };
     const newLP = Math.max(0, lpMap[player] + amount);
@@ -704,7 +699,7 @@ const DuelRoom = () => {
     }
   };
 
-  const setLP = async (player: 'player1' | 'player2' | 'player3' | 'player4', value: number) => {
+  const setLP = async (player: PlayerKey, value: number) => {
     if (!id) return;
     const newLP = Math.max(0, value);
     try {
@@ -1154,7 +1149,7 @@ const DuelRoom = () => {
   const isParticipant = isPlayer1 || isPlayer2 || isPlayer3 || isPlayer4;
   const isSpectator = currentUser && !isParticipant;
   
-  const currentUserPlayer: 'player1' | 'player2' | 'player3' | 'player4' | null = 
+  const currentUserPlayer: PlayerKey | null = 
     isPlayer1 ? 'player1' : isPlayer2 ? 'player2' : isPlayer3 ? 'player3' : isPlayer4 ? 'player4' : null;
 
   // Hook para gerenciar presença e detecção de desconexão
@@ -1491,7 +1486,7 @@ const DuelRoom = () => {
                   callDuration <= 600 ? 'bg-yellow-500/95 text-black' :
                   'bg-card/95'
                 } ${isTimerPaused ? 'opacity-60' : ''}`}>
-                  {isTimerPaused ? '⏸️' : '⏱️'} {formatTime(callDuration)}
+                  {isTimerPaused ? '⏸️' : '⏱️'} {formatDuelTime(callDuration)}
                 </div>
               </>
             )}

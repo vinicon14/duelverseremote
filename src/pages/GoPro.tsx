@@ -256,7 +256,7 @@ export default function GoPro() {
               </div>
 
               {userId && missing > 0 ? (
-                <Button className="w-full h-12" onClick={() => navigate("/buy-duelcoins")}>
+                <Button className="w-full h-12" onClick={() => navigate("/wallet?tab=buy")}>
                   Faltam {missing} DuelCoins — comprar agora
                 </Button>
               ) : (

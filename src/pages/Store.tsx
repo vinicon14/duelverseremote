@@ -372,7 +372,7 @@ export default function Store() {
                     <span className="text-sm">{t('store.yourBalance')}</span>
                     <span className="font-bold text-primary">{profile?.duelcoins_balance || 0} DuelCoins</span>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => window.location.href = '/duelcoins'}>
+                  <Button variant="outline" size="sm" onClick={() => window.location.href = '/wallet'}>
                     {t('store.viewBalance')}
                   </Button>
                 </div>

@@ -267,7 +267,7 @@ const TournamentManager = () => {
             </h1>
             {isPro && (
               <Button
-                onClick={() => navigate('/create-weekly-tournament')}
+                onClick={() => navigate('/create-tournament')}
                 className="bg-yellow-500/20 text-yellow-600 hover:bg-yellow-500/30 border border-yellow-500/50"
               >
                 <Trophy className="w-4 h-4 mr-2" />

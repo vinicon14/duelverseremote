@@ -18,7 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { useBanCheck } from "@/hooks/useBanCheck";
 
-export default function TransferHistory() {
+export default function TransferHistory({ embedded = false }: { embedded?: boolean } = {}) {
   useBanCheck();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -150,7 +150,7 @@ export default function TransferHistory() {
 
   return (
     <div className="min-h-screen bg-transparent">
-      <Navbar />
+      {!embedded && <Navbar />}
       
       <main className="container mx-auto px-4 py-8 pt-24">
         <div className="max-w-6xl mx-auto space-y-6">

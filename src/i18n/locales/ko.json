@@ -45,7 +45,11 @@
     "musicOn": "음악 켜기",
     "musicOff": "음악 끄기",
     "deckShort": "덱",
-    "mainMenu": "메인 메뉴"
+    "mainMenu": "메인 메뉴",
+    "groupPlay": "플레이",
+    "community": "커뮤니티",
+    "marketplace": "마켓플레이스",
+    "wallet": "지갑"
   },
   "landing": {
     "tagline": "화상 통화로 즐기는 라이브 TCG 듀얼",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "주간 토너먼트가 없습니다",
+    "noWeekly": "주간 토너먼트가 열리면 여기에 표시됩니다."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "동영상을 선택하세요",
       "needTitle": "동영상 제목을 입력하세요"
     }
+  },
+  "wallet": {
+    "title": "DuelCoins, 아이템, 주문을 한곳에서 관리하세요.",
+    "description": "주문",
+    "orders": "내역",
+    "history": "주간"
   }
 }

@@ -45,7 +45,11 @@
     "musicOn": "Nyalakan musik",
     "musicOff": "Matikan musik",
     "deckShort": "Dek",
-    "mainMenu": "Menu utama"
+    "mainMenu": "Menu utama",
+    "groupPlay": "Main",
+    "community": "Komunitas",
+    "marketplace": "Pasar",
+    "wallet": "Dompet"
   },
   "landing": {
     "tagline": "Duel TCG langsung dengan panggilan video",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "Tidak ada turnamen mingguan",
+    "noWeekly": "Turnamen mingguan muncul di sini saat dibuka."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Pilih video",
       "needTitle": "Beri judul video"
     }
+  },
+  "wallet": {
+    "title": "DuelCoins, item, dan pesanan Anda di satu tempat.",
+    "description": "Pesanan",
+    "orders": "Riwayat",
+    "history": "Mingguan"
   }
 }

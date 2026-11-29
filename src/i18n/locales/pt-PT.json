@@ -45,7 +45,11 @@
     "musicOn": "Ativar música",
     "musicOff": "Silenciar música",
     "deckShort": "Deck",
-    "mainMenu": "Menu principal"
+    "mainMenu": "Menu principal",
+    "groupPlay": "Jogar",
+    "community": "Comunidade",
+    "marketplace": "Mercado",
+    "wallet": "Carteira"
   },
   "landing": {
     "tagline": "Duelos de TCG em direto com videochamada",
@@ -340,7 +344,9 @@
     "noBalance": "Insufficient balance",
     "noBalanceDesc": "You don't have enough DuelCoins to register.",
     "errorJoin": "Error registering",
-    "joinSuccess": "Registration successful!"
+    "joinSuccess": "Registration successful!",
+    "tabWeekly": "Nenhum torneio semanal",
+    "noWeekly": "Os torneios semanais aparecem aqui quando estão abertos."
   },
   "ranking": {
     "title": "Ranking",
@@ -978,5 +984,11 @@
       "chooseFile": "Escolha um vídeo",
       "needTitle": "Dê um título ao vídeo"
     }
+  },
+  "wallet": {
+    "title": "Os teus DuelCoins, itens e encomendas num só lugar.",
+    "description": "Encomendas",
+    "orders": "Histórico",
+    "history": "Semanais"
   }
 }

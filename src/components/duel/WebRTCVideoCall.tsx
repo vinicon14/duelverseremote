@@ -30,6 +30,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { usePhoneStream } from "@/contexts/PhoneStreamContext";
 import { registerRemoteStream, unregisterRemoteStream, clearRemoteStreams } from "@/utils/remoteAudioRegistry";
 import { CameraZoomPipeline, applyNativeZoom, applyNativeZoomSmooth, getNativeZoomRange } from "@/utils/cameraZoom";
+import { buildRemoteSlots } from "@/utils/webrtcSlots";
+import { isVirtualCamera, stabilizeVideoTrack } from "@/utils/webrtcMedia";
 
 export type VideoLayout = "side-by-side" | "pip";
 
@@ -72,29 +74,6 @@ interface WebRTCVideoCallProps {
   /** Compact mobile arena: opponent field above, own field below, no internal scrollbars. */
   mobileArenaMode?: boolean;
 }
-
-const isVirtualCamera = (label?: string) => /droidcam|obs virtual|virtual camera|iriun|epoccam/i.test(label ?? "");
-
-/** Virtual cameras often expose formats that Chromium renders as a green frame
- * when 16:9/HD is forced. Keep their native 4:3-compatible capture profile. */
-const stabilizeVideoTrack = async (track?: MediaStreamTrack) => {
-  if (!track) return;
-  track.contentHint = "motion";
-  if (!isVirtualCamera(track.label)) return;
-  try {
-    await track.applyConstraints({
-      width: { ideal: 640 },
-      height: { ideal: 480 },
-      frameRate: { ideal: 24, max: 30 },
-    });
-    console.log("[WebRTC] Virtual camera compatibility mode enabled:", track.label);
-  } catch (err) {
-    console.warn("[WebRTC] Could not apply virtual camera compatibility mode:", err);
-  }
-};
-
-
-
 
 interface DuelSignal {
   type: "ready" | "request-offer" | "leave" | "offer" | "answer" | "ice-candidate";
@@ -1997,51 +1976,15 @@ export const WebRTCVideoCall = forwardRef<WebRTCVideoCallHandle, WebRTCVideoCall
   const is4Player = totalSlots >= 4;
   const isSideBySide = layout === "side-by-side";
 
-  // Build remote slots: fill with connected peers, pad with waiting slots
-  // For spectators: the "local panel" slot is reserved for the creator (player 1),
-  // and remaining slots are for the other (non-creator) peers in the order they connected.
-  // IMPORTANT: we must look up the creator peer explicitly — not by array position —
-  // because remotePeerIds only contains peers whose stream has actually arrived,
-  // so the order is non-deterministic and the creator may not be first (or may not
-  // be present yet). Using array order made player 2 occupy the player 1 slot when
-  // they connected first, leaving the player 2 slot empty.
-  // Only real players may occupy video slots — spectator peers (including judge
-  // spectators that broadcast audio) are excluded so they never hide player 2.
-  const officialPlayerIds = Array.from(new Set(playerIds.filter(Boolean)));
-  const connectedVideoPeerIds = Array.from(new Set(remotePeerIds)).filter((pid) =>
-    !spectatorPeerIds.includes(pid) &&
-    (remoteStreams.get(pid)?.getVideoTracks().some((track) => track.readyState !== "ended") ?? false)
-  );
-  // Keep the official roster order, but never hide a live player stream just
-  // because the room row has not caught up yet. Signalling and the duel roster
-  // arrive through different realtime channels, so a spectator can receive
-  // player 2's video before opponent_id is visible locally.
-  const videoPeerIds = isSpectator && officialPlayerIds.length > 0
-    ? [
-        ...officialPlayerIds.filter((pid) => connectedVideoPeerIds.includes(pid)),
-        ...connectedVideoPeerIds.filter((pid) => !officialPlayerIds.includes(pid)),
-      ]
-    : connectedVideoPeerIds;
-  const creatorPeerId = isSpectator && creatorId && videoPeerIds.includes(creatorId)
-    ? creatorId
-    : null;
-  // When creatorId is known, the player-1 panel is reserved for the creator only —
-  // never fall back to another player, or the same peer would render in two slots.
-  const player1PeerIdForSpectator = creatorId ? creatorPeerId : videoPeerIds[0] || null;
-  const nonCreatorPeerIds = isSpectator
-    ? videoPeerIds.filter((pid) => pid !== creatorId && pid !== player1PeerIdForSpectator)
-    : videoPeerIds;
-  const remoteSlots: (string | null)[] = [];
-  if (isSpectator) {
-    // Non-creator peers fill the remote slots, regardless of how many slots exist.
-    for (let i = 0; i < totalSlots - 1; i++) {
-      remoteSlots.push(nonCreatorPeerIds[i] || null);
-    }
-  } else {
-    for (let i = 0; i < totalSlots - 1; i++) {
-      remoteSlots.push(videoPeerIds[i] || null);
-    }
-  }
+  const { remoteSlots, player1PeerIdForSpectator } = buildRemoteSlots({
+    remotePeerIds,
+    spectatorPeerIds,
+    remoteStreams,
+    playerIds,
+    isSpectator,
+    creatorId,
+    totalSlots,
+  });
 
 
   const localVideoCallbackRef = useCallback((el: HTMLVideoElement | null) => {

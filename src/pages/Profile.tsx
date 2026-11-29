@@ -512,7 +512,7 @@ const Profile = () => {
                         currentUsername={profile?.username}
                         onChanged={(username) => setProfile((prev: any) => ({ ...prev, username }))}
                       />
-                      <Button variant="outline" onClick={() => navigate('/my-orders')} className="w-full sm:w-auto">
+                      <Button variant="outline" onClick={() => navigate('/wallet?tab=orders')} className="w-full sm:w-auto">
                         <Package className="mr-2 h-4 w-4" />
                         Meus pedidos
                       </Button>
