@@ -254,7 +254,8 @@
     "tournamentsTitle": "Torneios",
     "tournamentsDesc": "Competições oficiais",
     "tournamentsBtn": "Ver Torneios",
-    "adsTitle": "Anúncios"
+    "adsTitle": "Anúncios",
+    "mobileWatchDesc": "Assista a duelos ao vivo pelo celular. Para jogar, use o computador."
   },
   "duels": {
     "title": "Arena de Duelos",

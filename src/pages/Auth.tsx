@@ -25,6 +25,7 @@ import { setAppLanguage } from "@/i18n";
 import { SEOHead } from "@/components/SEOHead";
 import { isDiscordEmbedded, isRunningInsideDiscord } from "@/utils/discordEmbed";
 import { TwoFactorChallenge } from "@/components/TwoFactorChallenge";
+import { resolveReturnTo } from "@/utils/returnTo";
 
 const DiscordIcon = ({ className = "" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 127.14 96.36" aria-hidden="true" fill="currentColor">
@@ -50,8 +51,7 @@ const Auth = () => {
   const insideDiscord = isDiscordEmbedded();
   const runningInDiscord = isRunningInsideDiscord();
 
-  const returnToParam = new URLSearchParams(window.location.search).get('redirect');
-  const returnTo = (location.state as any)?.returnTo || (returnToParam === 'duels' ? '/duels' : null);
+  const returnTo = resolveReturnTo(location.state, window.location.search);
 
 // Handle Discord sign-in - defined early so it can be called from useEffect
   const handleDiscordSignIn = async () => {

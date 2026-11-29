@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Loader2, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,11 @@ export default function MatchInvite() {
   const navigate = useNavigate();
   const location = useLocation();
   const [message, setMessage] = useState("Formando partida...");
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const acceptInvite = async () => {
+  const acceptInvite = useCallback(async () => {
+      setLoading(true);
+      setMessage("Formando partida...");
       if (!inviteId) {
         navigate("/matchmaking", { replace: true });
         return;
@@ -29,6 +31,7 @@ export default function MatchInvite() {
         body: { inviteId },
       });
 
+      setLoading(false);
       if (error) {
         setMessage("Não foi possível entrar nessa partida.");
         toast.error(error.message || "Convite indisponível");
@@ -42,10 +45,9 @@ export default function MatchInvite() {
       }
 
       setMessage(data?.message || "Esse convite não está mais disponível.");
-    };
-
-    acceptInvite();
   }, [inviteId, location.pathname, navigate]);
+
+  useEffect(() => { acceptInvite(); }, [acceptInvite]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-primary/5 flex items-center justify-center p-4">
@@ -57,12 +59,15 @@ export default function MatchInvite() {
           <h1 className="text-2xl font-bold gradient-text">Matchmaking DuelVerse</h1>
           <p className="text-sm text-muted-foreground">{message}</p>
         </div>
-        {message === "Formando partida..." ? (
-          <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
+        {loading ? (
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" role="status" />
         ) : (
-          <Button onClick={() => navigate("/matchmaking")} className="w-full btn-mystic">
-            Buscar outra partida
-          </Button>
+          <div className="space-y-2">
+            <Button onClick={acceptInvite} className="w-full btn-mystic">Tentar de novo</Button>
+            <Button variant="outline" onClick={() => navigate("/matchmaking")} className="w-full">
+              Buscar outra partida
+            </Button>
+          </div>
         )}
       </Card>
     </div>

@@ -48,6 +48,18 @@ export default function Home() {
           </Card>
           )}
 
+          {/* Celular: próximo passo claro (duelos no celular são só para assistir) */}
+          {isMobile && (
+          <Card className="card-mystic border-primary/40 animate-fade-in-up" onClick={() => navigate('/duels')}>
+            <CardContent className="p-5 flex flex-col items-center text-center">
+              <div className="p-3 rounded-full bg-primary/10 mb-3"><Swords className="w-8 h-8 text-primary" /></div>
+              <h2 className="text-xl font-black uppercase tracking-wider mb-1">{t('home.duelsTitle')}</h2>
+              <p className="text-sm text-muted-foreground mb-4">{t('home.mobileWatchDesc', 'Assista a duelos ao vivo pelo celular. Para jogar, use o computador.')}</p>
+              <Button className="w-full h-12 font-bold uppercase tracking-wider">{t('home.duelsBtn')}</Button>
+            </CardContent>
+          </Card>
+          )}
+
           {/* Lateral Column */}
           <div className={`flex flex-col gap-3 md:gap-4 ${isMobile ? 'w-full' : 'md:w-[320px]'}`}>
 
@@ -61,6 +73,7 @@ export default function Home() {
             </div>
 
 
+            {!isMobile && (
             <Card className="card-mystic hover:border-primary/30 transition-all cursor-pointer animate-fade-in-up delay-200 group" onClick={() => navigate('/duels')}>
               <CardContent className="p-4 flex flex-col items-start h-full">
                 <Swords className="w-5 h-5 text-primary mb-2 opacity-80 group-hover:opacity-100 transition-opacity" />
@@ -71,6 +84,7 @@ export default function Home() {
                 </Button>
               </CardContent>
             </Card>
+            )}
 
             <Card className="card-mystic hover:border-primary/30 transition-all cursor-pointer animate-fade-in-up delay-300 group" onClick={() => navigate('/tournaments')}>
               <CardContent className="p-4 flex flex-col items-start h-full">

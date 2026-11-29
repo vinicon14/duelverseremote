@@ -1,6 +1,6 @@
 # Rework do DuelVerse: navegação, fluxos e correções
 
-Critério principal: **duelos finalizados com resultado registrado por semana**. Toda mudança precisa encurtar o caminho "chegar → ter deck → achar oponente → duelar → registrar resultado", ou consertar algo que hoje impede esse caminho. Nesta etapa nada é alterado. Isto é só o plano.
+Critério principal: **duelos finalizados com resultado registrado por semana**. Toda mudança precisa encurtar o caminho "chegar → ter deck → achar oponente → duelar → registrar resultado", ou consertar algo que hoje impede esse caminho. **Status:** direção aprovada. A marca, todas as funcionalidades e todas as URLs são preservadas. O rework é feito em fases, e a publicação só acontece ao final de todas elas, já autorizada pelo Vinicius. Fase 1 em execução.
 
 ## 1. O que existe hoje (lido no repositório)
 
@@ -27,7 +27,6 @@ Critério principal: **duelos finalizados com resultado registrado por semana**.
 - Pix só em pt-BR. Produtos físicos só no Brasil. Torneio só no país onde foi criado.
 - Sem anúncios para PRO, nas landing pages, em `/auth` e nas salas. Monetag fica desligado.
 - Não inventar preços nem métricas.
-- A palavra "invejoso" é proibida.
 - Só administradores apagam mensagens do chat global.
 - Toda RLS atual fica como está, ou fica mais restrita. Nunca mais aberta.
 - Edge functions continuam usando `auth.getUser(jwt)`.
@@ -38,8 +37,8 @@ Critério principal: **duelos finalizados com resultado registrado por semana**.
 
 **Dá para corrigir no código:**
 
-1. A senha de salas privadas de duelo e de Party é conferida no navegador e pode ser lida por qualquer pessoa logada. Correção: criar a RPC `join_private_room(id, senha)` com SECURITY DEFINER e esconder a coluna. São os 2 findings que ficaram abertos.
-2. Não existe registro de chamadas que falham, então "os jogadores não se veem" não tem diagnóstico. Correção: tabela `webrtc_call_failures`, que só admin lê, já autorizada pelo usuário.
+1. A senha de salas privadas de duelo e de Party é conferida no navegador e pode ser lida por qualquer pessoa logada. Proposta (exige banco, bloqueada): criar a RPC `join_private_room(id, senha)` com SECURITY DEFINER e esconder a coluna. São os 2 findings que ficaram abertos.
+2. Não existe registro de chamadas que falham, então "os jogadores não se veem" não tem diagnóstico. Proposta: tabela de falhas lida só por admin. **Não autorizada**: exige mudança no banco e fica bloqueada até aprovação explícita.
 3. O resultado do duelo ainda não foi testado de ponta a ponta. É preciso conferir o caminho DuelRoom → `match_history` (e os triggers do Battle Pass) → Ranking, e consertar o que travar.
 4. Mistura de idiomas: o cabeçalho de `index.html` está em inglês, e as telas sem `t()` estão em português.
 5. Falta Party no menu do celular, há rotas repetidas e existem 3 fluxos de entrada em duelo.
@@ -60,13 +59,12 @@ Cada fase termina num checkpoint. Só avanço depois de você aprovar.
 
 ### Fase 0: medição base (só leitura)
 - Contar, por SQL, os duelos com resultado por semana nas últimas 8 semanas. Contar também as salas criadas que não chegaram a resultado, e em que status pararam.
-- Montar o diagnóstico de chamadas (tabela de falhas e envio pelo `WebRTCVideoCall`).
 - **Checkpoint:** números base registrados no `roadmap.md`, e uma falha de chamada simulada aparecendo para o admin.
 
 ### Fase 1: consertar o funil do duelo (maior impacto na métrica)
 - Um único fluxo "Jogar": criar ou entrar numa sala → escolher deck (só do TCG ativo) → sala → declarar resultado → confirmar.
 - Juntar `/join/:duelId` e `/m/:inviteId` num só tratamento de convite, mantendo os links antigos como redirecionamento.
-- Corrigir a senha de sala privada pelo servidor (RPC) em `Duels.tsx`, `JoinDuel`, `PartyRooms.tsx` e `PartyRoom.tsx`.
+- Senha de sala privada no servidor (RPC): exige banco, **bloqueada** até aprovação explícita.
 - Tela de fim de duelo sempre com "registrar resultado", e o estado pendente visível se só um jogador confirmou.
 - **Checkpoint verificável:**
   - Teste automatizado: 2 usuários de teste criam a sala, o resultado vai para `match_history` e o Ranking e o Battle Pass atualizam.
@@ -103,7 +101,7 @@ Cada fase termina num checkpoint. Só avanço depois de você aprovar.
 
 ## Detalhes técnicos
 
-- Banco: só migrações que deixam mais restrito, com RPC de senha e tabela de falhas com RLS só para admin, mais GRANTs. Nenhum outro finding de segurança é tocado.
+- Banco: nenhuma mudança sem aprovação explícita. RPC de senha e tabela de falhas são propostas bloqueadas. Nenhum outro finding de segurança é tocado.
 - Redirecionamentos ficam em `App.tsx` com `<Navigate replace>`, preservando a query string (UTMs, `?plan=`, `returnTo`).
 - Testes novos em `tests/unit` e `tests/e2e`, com no máximo 2 workers.
 - O `AGENTS.md` recebe as regras de estrutura novas: um fluxo de convite, a carteira unificada e `/pro` como guarda.

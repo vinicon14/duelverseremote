@@ -1,173 +1,116 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { detectPlatform } from "@/utils/platformDetection";
+import { decideJoinRoute, type JoinDecision } from "@/utils/joinRoute";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { Loader2, Swords, AlertTriangle, SearchX } from "lucide-react";
 
 /**
- * /join/:duelId — Roteador inteligente para entrar em uma sala.
- *
- * - App nativo DuelVerse (UA "DuelVerseApp")  → /duel/:id direto
- * - Usuário autenticado no site               → /duel/:id direto
- * - Discord embed (UA contém "Discord")       → tenta abrir o app DuelVerse
- *                                                via discord:// e cai no /auth
- * - Visitante sem conta                       → /auth com returnTo=/duel/:id
- *                                                (após login pode entrar em
- *                                                modo casual)
+ * /join/:duelId — roteador para entrar numa sala.
+ * App nativo ou usuário logado com sala existente → /duel/:id.
+ * Visitante (ou Discord) → opções de login (voltando para a sala) ou assistir.
  */
 const JoinDuel = () => {
   const { duelId } = useParams<{ duelId: string }>();
   const navigate = useNavigate();
-  const [status, setStatus] = useState<"checking" | "needs_auth" | "discord" | "missing">(
-    "checking",
-  );
+  const [status, setStatus] = useState<JoinDecision | "checking">("checking");
 
-  useEffect(() => {
-    const route = async () => {
-      if (!duelId) {
-        setStatus("missing");
-        return;
-      }
+  const route = useCallback(async () => {
+    setStatus("checking");
+    const platform = detectPlatform();
+    const isDiscord = /Discord/i.test(navigator.userAgent || "");
+    const { data: { session } } = await supabase.auth.getSession();
 
-      const platform = detectPlatform();
-      const ua = navigator.userAgent || "";
-      const isDiscord = /Discord/i.test(ua);
+    let duelExists: boolean | "error" | null = null;
+    if (duelId && session?.user && !platform.isNativeApp) {
+      const { data, error } = await supabase.from("live_duels").select("id").eq("id", duelId).maybeSingle();
+      duelExists = error ? "error" : !!data;
+    }
 
-      // Verifica se a sala existe
-      const { data: duel } = await supabase
-        .from("live_duels")
-        .select("id, status")
-        .eq("id", duelId)
-        .maybeSingle();
-
-      if (!duel) {
-        setStatus("missing");
-        return;
-      }
-
-      // Sessão atual?
-      const { data: { session } } = await supabase.auth.getSession();
-
-      // 1. App nativo DuelVerse → vai direto
-      if (platform.isNativeApp) {
-        navigate(`/duel/${duelId}`, { replace: true });
-        return;
-      }
-
-      // 2. Logado no site → vai direto
-      if (session?.user) {
-        navigate(`/duel/${duelId}`, { replace: true });
-        return;
-      }
-
-      // 3. Discord embed → mostra opções
-      if (isDiscord) {
-        setStatus("discord");
-        return;
-      }
-
-      // 4. Visitante → precisa autenticar
-      setStatus("needs_auth");
-    };
-
-    route();
+    const decision = decideJoinRoute({
+      hasDuelId: !!duelId,
+      hasSession: !!session?.user,
+      isNative: platform.isNativeApp,
+      isDiscord,
+      duelExists,
+    });
+    if (decision === "enter") {
+      navigate(`/duel/${duelId}`, { replace: true });
+      return;
+    }
+    setStatus(decision);
   }, [duelId, navigate]);
+
+  useEffect(() => { route(); }, [route]);
+
+  const loginPath = `/auth?returnTo=${encodeURIComponent(`/duel/${duelId}`)}`;
+
+  const Shell = ({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) => (
+    <div className="min-h-[100dvh] flex items-center justify-center p-4">
+      <Card className="card-mystic max-w-md w-full">
+        <CardHeader className="items-center text-center">
+          <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">{icon}</div>
+          <CardTitle>{title}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">{children}</CardContent>
+      </Card>
+    </div>
+  );
 
   if (status === "checking") {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-3" role="status">
         <Loader2 className="w-10 h-10 animate-spin text-primary" />
+        <p className="text-sm text-muted-foreground">Abrindo a sala de duelo...</p>
       </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <Shell icon={<AlertTriangle className="w-7 h-7" />} title="Não foi possível abrir a sala">
+        <p className="text-muted-foreground text-center">Verifique sua internet e tente de novo.</p>
+        <Button className="w-full" onClick={route}>Tentar de novo</Button>
+        <Button variant="outline" className="w-full" onClick={() => navigate("/duels")}>Ver salas disponíveis</Button>
+      </Shell>
     );
   }
 
   if (status === "missing") {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
-          <CardHeader>
-            <CardTitle>Sala não encontrada</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
-              Esta sala de duelo não existe mais ou já foi encerrada.
-            </p>
-            <Button onClick={() => navigate("/duels")} className="w-full">
-              Ver salas disponíveis
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <Shell icon={<SearchX className="w-7 h-7" />} title="Sala não encontrada">
+        <p className="text-muted-foreground text-center">Esta sala de duelo não existe mais ou já foi encerrada.</p>
+        <Button onClick={() => navigate("/duels")} className="w-full">Ver salas disponíveis</Button>
+      </Shell>
     );
   }
 
   if (status === "discord") {
     const siteUrl = `https://duelverse.site/duel/${duelId}`;
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
-          <CardHeader>
-            <CardTitle>Entrar na sala de duelo</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-muted-foreground">
-              Escolha como deseja entrar:
-            </p>
-            <Button
-              className="w-full"
-              onClick={() => navigate(`/auth?returnTo=/duel/${duelId}`)}
-            >
-              Tenho conta no DuelVerse
-            </Button>
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={() => navigate(`/duel/${duelId}?role=spectate`)}
-            >
-              Entrar como casual (espectador)
-            </Button>
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => window.open(siteUrl, "_blank")}
-            >
-              Abrir no navegador
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <Shell icon={<Swords className="w-7 h-7" />} title="Entrar na sala de duelo">
+        <p className="text-muted-foreground text-center">Escolha como deseja entrar:</p>
+        <Button className="w-full" onClick={() => navigate(loginPath)}>Tenho conta no DuelVerse</Button>
+        <Button variant="secondary" className="w-full" onClick={() => navigate(`/duel/${duelId}?role=spectate`)}>
+          Entrar como casual (espectador)
+        </Button>
+        <Button variant="outline" className="w-full" onClick={() => window.open(siteUrl, "_blank")}>Abrir no navegador</Button>
+      </Shell>
     );
   }
 
-  // needs_auth
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <Card className="max-w-md w-full">
-        <CardHeader>
-          <CardTitle>Entrar na sala de duelo</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="text-muted-foreground">
-            Faça login para entrar nesta sala, ou entre como casual.
-          </p>
-          <Button
-            className="w-full"
-            onClick={() => navigate(`/auth?returnTo=/duel/${duelId}`)}
-          >
-            Entrar / Criar conta
-          </Button>
-          <Button
-            variant="secondary"
-            className="w-full"
-            onClick={() => navigate(`/duel/${duelId}?role=spectate`)}
-          >
-            Assistir como casual
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
+    <Shell icon={<Swords className="w-7 h-7" />} title="Entrar na sala de duelo">
+      <p className="text-muted-foreground text-center">
+        Faça login para jogar nesta sala. Depois do login você volta direto para ela.
+      </p>
+      <Button className="w-full" onClick={() => navigate(loginPath)}>Entrar / Criar conta</Button>
+      <Button variant="secondary" className="w-full" onClick={() => navigate(`/duel/${duelId}?role=spectate`)}>
+        Assistir como casual
+      </Button>
+    </Shell>
   );
 };
 
