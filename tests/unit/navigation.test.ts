@@ -40,5 +40,6 @@ describe("menu em cinco grupos", () => {
     expect(destinations).toContain("/marketplace");
     expect(destinations).toContain("/wallet");
     expect(destinations).toContain("/ranking");
+    expect(destinations).toContain("/ranking?tab=battlepass");
   });
 });

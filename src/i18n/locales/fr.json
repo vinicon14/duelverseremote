@@ -49,7 +49,8 @@
     "groupPlay": "Jouer",
     "community": "Communauté",
     "marketplace": "Marketplace",
-    "wallet": "Portefeuille"
+    "wallet": "Portefeuille",
+    "battlePass": "Battle Pass"
   },
   "landing": {
     "tagline": "Duels TCG en direct avec appel vidéo",
@@ -318,7 +319,9 @@
     "joiningMatchDesc": "Chargement de l'appel vidéo...",
     "errorCreate": "Erreur de création",
     "errorJoin": "Erreur d'entrée",
-    "errorLoad": "Erreur de chargement"
+    "errorLoad": "Erreur de chargement",
+    "battlePassHint": "Win duels to progress in the Battle Pass.",
+    "battlePassHintDesc": "Track your level, missions, and rewards in Ranking."
   },
   "tournaments": {
     "title": "Tournois",
@@ -356,7 +359,8 @@
     "errorLoad": "Erreur de chargement",
     "games": "{{count}} parties",
     "winsLosses": "{{wins}}V - {{losses}}D",
-    "points": "Points"
+    "points": "Points",
+    "viewRanking": "View Ranking"
   },
   "friends": {
     "title": "Amis",
@@ -484,7 +488,10 @@
     "soldOut": "Épuisé",
     "all": "Tous",
     "item": "article",
-    "items": "articles"
+    "items": "articles",
+    "helper": "Official and third-party items, with purchases centralized in Wallet.",
+    "noProductsTitle": "No items found",
+    "clearFilters": "Clear filters"
   },
   "myItems": {
     "title": "Mes Objets",
@@ -989,6 +996,16 @@
     "title": "Vos DuelCoins, objets et commandes au même endroit.",
     "description": "Commandes",
     "orders": "Historique",
-    "history": "Hebdomadaires"
+    "history": "Hebdomadaires",
+    "subtitle": "Manage DuelCoins, purchases, items, orders, and history in one place.",
+    "goMarketplace": "Go to Marketplace"
+  },
+  "battlePass": {
+    "freeTrack": "Free",
+    "levelProgress": "Level {{level}} • {{wins}} wins",
+    "missingWins": "{{count}} wins to reach level {{level}}",
+    "maxLevel": "Max level reached",
+    "rankingHint": "Win ranked duels to level up.",
+    "levelShort": "Lv. {{level}}"
   }
 }

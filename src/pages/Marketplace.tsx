@@ -19,7 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { useToast } from "@/hooks/use-toast";
 import { useAccountType } from "@/hooks/useAccountType";
 import { supabase } from "@/integrations/supabase/client";
-import { ShoppingCart, Coins, Package, Sparkles, Zap, Minus, Plus, X, Loader2, ShoppingBag, Check, Store as StoreIcon, PlusCircle, Tag, Crown, Upload, Image, Search, Edit, Trash2, ToggleLeft, ToggleRight } from "lucide-react";
+import { ShoppingCart, Coins, Package, Sparkles, Zap, Minus, Plus, X, Loader2, ShoppingBag, Check, Store as StoreIcon, PlusCircle, Tag, Crown, Upload, Image, Search, Edit, Trash2, ToggleLeft, ToggleRight, Wallet } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -545,7 +545,7 @@ export default function Marketplace() {
         </div>
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
+        <div className="flex flex-col gap-4 mb-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <div className="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
               <ShoppingBag className="w-6 h-6 sm:w-8 sm:h-8 text-primary flex-shrink-0" />
@@ -554,11 +554,18 @@ export default function Marketplace() {
             <p className="text-sm sm:text-base text-muted-foreground">
               {t('marketplace.subtitle')}
             </p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+              {t('marketplace.helper', 'Itens oficiais e de terceiros, com compras centralizadas na Carteira.')}
+            </p>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full md:w-auto">
+            <Button variant="outline" onClick={() => navigate('/wallet')} className="gap-2 justify-center">
+              <Wallet className="w-4 h-4" />
+              <span className="truncate">{t('nav.wallet', 'Carteira')}</span>
+            </Button>
             {/* Balance */}
-            <div className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg bg-card border border-yellow-400/40">
+            <div className="flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg bg-card border border-yellow-400/40">
               <Coins className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.7)]" />
               <span className="font-bold text-sm sm:text-base text-yellow-300">{balance.toLocaleString()}</span>
             </div>
@@ -780,10 +787,20 @@ export default function Marketplace() {
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
               </div>
             ) : combinedProducts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
-                <ShoppingBag className="w-16 h-16 mb-4 opacity-30" />
-                <p className="text-lg">{t('marketplace.noProducts')}</p>
-              </div>
+              <Card className="card-mystic p-8 sm:p-10 text-center">
+                <ShoppingBag className="w-14 h-14 mx-auto mb-4 text-muted-foreground/40" />
+                <h3 className="text-lg font-semibold mb-2">{t('marketplace.noProductsTitle', 'Nenhum item encontrado')}</h3>
+                <p className="text-sm text-muted-foreground mb-4">{t('marketplace.noProducts')}</p>
+                <div className="flex flex-col sm:flex-row gap-2 justify-center">
+                  <Button variant="outline" onClick={() => { setSearchQuery(""); setFilter("all"); setOrigin("all"); }}>
+                    {t('marketplace.clearFilters', 'Limpar filtros')}
+                  </Button>
+                  <Button onClick={() => navigate('/wallet')} className="gap-2">
+                    <Wallet className="w-4 h-4" />
+                    {t('nav.wallet', 'Carteira')}
+                  </Button>
+                </div>
+              </Card>
             ) : (
               <>
               <p className="text-xs text-muted-foreground mb-3">{combinedProducts.length} {combinedProducts.length === 1 ? t("marketplace.item", "item") : t("marketplace.items", "itens")}</p>

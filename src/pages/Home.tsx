@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { DuelCoinsBalance } from "@/components/DuelCoinsBalance";
 import { DailyXpClaim } from "@/components/DailyXpClaim";
+import { BattlePassRankingCard } from "@/components/battlepass/BattlePassRankingCard";
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -96,6 +97,10 @@ export default function Home() {
                 </Button>
               </CardContent>
             </Card>
+
+            <div className="animate-fade-in-up delay-300">
+              <BattlePassRankingCard compact className="h-full" />
+            </div>
           </div>
         </div>
 

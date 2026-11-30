@@ -20,6 +20,7 @@ import { getTcgDisplayName } from "@/utils/tcgDisplay";
 import { useSearchParams } from "react-router-dom";
 import { BattlePass } from "@/components/battlepass/BattlePass";
 import { useBattlePass, getNextLevelInfo } from "@/hooks/useBattlePass";
+import { BattlePassRankingCard } from "@/components/battlepass/BattlePassRankingCard";
 
 const TCG_OPTIONS = ['yugioh', 'genesis', 'rush_duel'];
 
@@ -98,11 +99,14 @@ const Ranking = () => {
       <Navbar />
 
       <main className="container mx-auto px-4 pt-20 sm:pt-24 pb-12">
+        <div className="mb-6 animate-fade-in-up">
+          <BattlePassRankingCard activeTab={mainTab} />
+        </div>
         <Tabs value={mainTab} onValueChange={handleMainTabChange} className="mb-6">
           <TabsList className="bg-card/80">
-            <TabsTrigger value="ranking" className="uppercase tracking-[0.15em] text-xs">Ranking</TabsTrigger>
+            <TabsTrigger value="ranking" className="uppercase tracking-[0.15em] text-xs">{t("nav.ranking", "Ranking")}</TabsTrigger>
             <TabsTrigger value="battlepass" className="uppercase tracking-[0.15em] text-xs">
-              Battle Pass{bpLevel ? ` • ${bpLevel}` : ""}
+              {t("nav.battlePass", "Battle Pass")}{bpLevel ? ` • ${t("battlePass.levelShort", "Nv. {{level}}", { level: bpLevel })}` : ""}
             </TabsTrigger>
           </TabsList>
         </Tabs>

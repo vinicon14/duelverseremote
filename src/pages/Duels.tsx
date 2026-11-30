@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Navbar } from "@/components/Navbar";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
-import { Swords, Plus, Users, Clock, Download, Search, Sparkles, Lock } from "lucide-react";
+import { Swords, Plus, Users, Clock, Download, Search, Sparkles, Lock, Flame } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Link } from "react-router-dom";
 import { useBanCheck } from "@/hooks/useBanCheck";
@@ -512,7 +512,20 @@ const Duels = () => {
       <main className="container mx-auto px-4 pt-20 sm:pt-24 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <div className="lg:col-span-2">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sm:mb-8 animate-fade-in-up">
+            <Card className="card-mystic mb-4 border-primary/20 bg-primary/5 animate-fade-in-up">
+              <CardContent className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium text-sm sm:text-base">{t('duels.battlePassHint', 'Vença duelos para progredir no Passe de Batalha.')}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">{t('duels.battlePassHintDesc', 'Acompanhe seu nível, missões e recompensas no Ranking.')}</p>
+                </div>
+                <Link to="/ranking?tab=battlepass">
+                  <Button size="sm" variant="secondary" className="w-full sm:w-auto">
+                    {t('ranking.viewRanking', 'Ver Ranking')}
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 sm:mb-6 animate-fade-in-up">
               <div>
                 <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gradient-mystic mb-2 flex items-center gap-1">
                   <span className="relative inline-flex items-center mr-2">
@@ -530,6 +543,12 @@ const Duels = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <Link to="/ranking?tab=battlepass">
+                  <Button variant="outline" className="w-full sm:w-auto border-primary/30">
+                    <Flame className="mr-2 h-4 w-4 text-primary" />
+                    {t('nav.battlePass', 'Battle Pass')}
+                  </Button>
+                </Link>
                 {isWebBrowser && (
                   <Link to="/install-app">
                     <Button variant="outline" className="w-full sm:w-auto">

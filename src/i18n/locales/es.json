@@ -49,7 +49,8 @@
     "groupPlay": "Jugar",
     "community": "Comunidad",
     "marketplace": "Mercado",
-    "wallet": "Cartera"
+    "wallet": "Cartera",
+    "battlePass": "Pase de batalla"
   },
   "landing": {
     "tagline": "Duelos de TCG en vivo con videollamada",
@@ -318,7 +319,9 @@
     "joiningMatchDesc": "Cargando videollamada...",
     "errorCreate": "Error al crear duelo",
     "errorJoin": "Error al unirse al duelo",
-    "errorLoad": "Error al cargar duelos"
+    "errorLoad": "Error al cargar duelos",
+    "battlePassHint": "Gana duelos para progresar en el Pase de batalla.",
+    "battlePassHintDesc": "Sigue tu nivel, misiones y recompensas en Clasificación."
   },
   "tournaments": {
     "title": "Torneos",
@@ -356,7 +359,8 @@
     "errorLoad": "Error al cargar ranking",
     "games": "{{count}} partidas",
     "winsLosses": "{{wins}}V - {{losses}}D",
-    "points": "Puntos"
+    "points": "Puntos",
+    "viewRanking": "Ver ranking"
   },
   "friends": {
     "title": "Amigos",
@@ -484,7 +488,10 @@
     "soldOut": "Agotado",
     "all": "Todos",
     "item": "artículo",
-    "items": "artículos"
+    "items": "artículos",
+    "helper": "Artículos oficiales y de terceros, con compras centralizadas en la Cartera.",
+    "noProductsTitle": "No se encontraron artículos",
+    "clearFilters": "Limpiar filtros"
   },
   "myItems": {
     "title": "Mis Ítems",
@@ -989,6 +996,16 @@
     "title": "Tus DuelCoins, objetos y pedidos en un solo lugar.",
     "description": "Pedidos",
     "orders": "Historial",
-    "history": "Semanales"
+    "history": "Semanales",
+    "subtitle": "Gestiona DuelCoins, compras, artículos, pedidos e historial en un solo lugar.",
+    "goMarketplace": "Ir al Mercado"
+  },
+  "battlePass": {
+    "freeTrack": "Gratis",
+    "levelProgress": "Nivel {{level}} • {{wins}} victorias",
+    "missingWins": "Faltan {{count}} victorias para el nivel {{level}}",
+    "maxLevel": "Progresión máxima alcanzada",
+    "rankingHint": "Gana duelos clasificatorios para subir de nivel.",
+    "levelShort": "Nv. {{level}}"
   }
 }

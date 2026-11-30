@@ -49,7 +49,8 @@
     "groupPlay": "Jogar",
     "community": "Comunidade",
     "marketplace": "Marketplace",
-    "wallet": "Carteira"
+    "wallet": "Carteira",
+    "battlePass": "Passe de Batalha"
   },
   "landing": {
     "tagline": "Duelos de TCG ao vivo com chat de vídeo",
@@ -318,7 +319,9 @@
     "joiningMatchDesc": "Carregando chamada de vídeo...",
     "errorCreate": "Erro ao criar duelo",
     "errorJoin": "Erro ao entrar no duelo",
-    "errorLoad": "Erro ao carregar duelos"
+    "errorLoad": "Erro ao carregar duelos",
+    "battlePassHint": "Vença duelos para progredir no Passe de Batalha.",
+    "battlePassHintDesc": "Acompanhe seu nível, missões e recompensas no Ranking."
   },
   "tournaments": {
     "title": "Torneios",
@@ -356,7 +359,8 @@
     "errorLoad": "Erro ao carregar ranking",
     "games": "{{count}} jogos",
     "winsLosses": "{{wins}}V - {{losses}}D",
-    "points": "Pontos"
+    "points": "Pontos",
+    "viewRanking": "Ver Ranking"
   },
   "friends": {
     "title": "Amigos",
@@ -484,7 +488,10 @@
     "soldOut": "Esgotado",
     "all": "Todos",
     "item": "item",
-    "items": "itens"
+    "items": "itens",
+    "helper": "Itens oficiais e de terceiros, com compras centralizadas na Carteira.",
+    "noProductsTitle": "Nenhum item encontrado",
+    "clearFilters": "Limpar filtros"
   },
   "myItems": {
     "title": "Meus Itens",
@@ -989,6 +996,16 @@
     "title": "Seus DuelCoins, itens e pedidos em um só lugar.",
     "description": "Pedidos",
     "orders": "Histórico",
-    "history": "Semanais"
+    "history": "Semanais",
+    "subtitle": "Gerencie DuelCoins, compras, itens, pedidos e histórico em um só lugar.",
+    "goMarketplace": "Ir ao Marketplace"
+  },
+  "battlePass": {
+    "freeTrack": "Grátis",
+    "levelProgress": "Nível {{level}} • {{wins}} vitórias",
+    "missingWins": "Faltam {{count}} vitórias para o nível {{level}}",
+    "maxLevel": "Progressão máxima alcançada",
+    "rankingHint": "Vença duelos ranqueados para subir de nível.",
+    "levelShort": "Nv. {{level}}"
   }
 }

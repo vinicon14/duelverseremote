@@ -72,6 +72,7 @@ export const NAV_GROUPS: { id: NavGroupId; labelKey: string; items: { to: string
     labelKey: "nav.community",
     items: [
       { to: "/ranking", labelKey: "nav.ranking" },
+      { to: "/ranking?tab=battlepass", labelKey: "nav.battlePass", defaultValue: "Battle Pass" },
       { to: "/gallery", labelKey: "nav.gallery" },
       { to: "/friends", labelKey: "nav.friends" },
       { to: "/news", labelKey: "nav.news" },

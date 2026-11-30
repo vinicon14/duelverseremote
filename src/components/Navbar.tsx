@@ -5,10 +5,10 @@
  * Barra de navegação principal com links para todas as páginas.
  * Inclui menu mobile, notificações e informações do usuário.
  */
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Swords, Trophy, User, LogOut, Menu, Users, Zap, Shield, Store, Newspaper, Coins, Scale, Video, Layers, BarChart3, Crown, Gift, Music, VolumeX, PartyPopper } from "lucide-react";
+import { Swords, Trophy, User, LogOut, Menu, Users, Zap, Shield, Store, Newspaper, Coins, Scale, Video, Layers, BarChart3, Crown, Gift, Music, VolumeX, PartyPopper, Flame } from "lucide-react";
 import { toggleBgm, getBgmMuted } from "@/components/BackgroundMusic";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -128,6 +128,7 @@ export const Navbar = () => {
     "/wallet": Coins,
     "/go-pro": Crown,
     "/ranking": BarChart3,
+    "/ranking?tab=battlepass": Flame,
     "/gallery": Video,
     "/friends": Users,
     "/news": Newspaper,
@@ -145,17 +146,25 @@ export const Navbar = () => {
   ];
 
   const NavLinks = ({ mobile = false }: { mobile?: boolean }) => {
+    const location = useLocation();
+    const currentPath = `${location.pathname}${location.search}`;
     const btnClass = mobile
       ? "text-foreground hover:text-primary w-full justify-start h-11 text-base"
       : "text-foreground hover:text-primary whitespace-nowrap";
 
     const renderLink = (item: { to: string; label: string }, icon: any) => {
       const Icon = icon;
+      const active = item.to.includes("?")
+        ? currentPath === item.to
+        : location.pathname === item.to || location.pathname.startsWith(item.to + "/");
       return (
         <Link key={item.to} to={item.to}>
-          <Button variant="ghost" className={btnClass}>
+          <Button variant={active ? "secondary" : "ghost"} className={`${btnClass} ${active ? "text-primary bg-primary/10" : ""}`}>
             {Icon && <span className="mr-2 inline-flex"><Icon className="h-4 w-4" /></span>}
             {item.label}
+            {item.to === "/ranking?tab=battlepass" && (
+              <span className="ml-2 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">XP</span>
+            )}
           </Button>
         </Link>
       );

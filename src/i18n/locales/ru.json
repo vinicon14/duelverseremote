@@ -49,7 +49,8 @@
     "groupPlay": "Играть",
     "community": "Сообщество",
     "marketplace": "Маркетплейс",
-    "wallet": "Кошелёк"
+    "wallet": "Кошелёк",
+    "battlePass": "Battle Pass"
   },
   "landing": {
     "tagline": "Живые TCG-дуэли с видеозвонком",
@@ -318,7 +319,9 @@
     "joiningMatchDesc": "Loading video call...",
     "errorCreate": "Error creating duel",
     "errorJoin": "Error joining duel",
-    "errorLoad": "Error loading duels"
+    "errorLoad": "Error loading duels",
+    "battlePassHint": "Win duels to progress in the Battle Pass.",
+    "battlePassHintDesc": "Track your level, missions, and rewards in Ranking."
   },
   "tournaments": {
     "title": "Tournaments",
@@ -356,7 +359,8 @@
     "errorLoad": "Error loading ranking",
     "games": "{{count}} games",
     "winsLosses": "{{wins}}W - {{losses}}L",
-    "points": "Points"
+    "points": "Points",
+    "viewRanking": "View Ranking"
   },
   "friends": {
     "title": "Friends",
@@ -484,7 +488,10 @@
     "soldOut": "Нет в наличии",
     "all": "Все",
     "item": "товар",
-    "items": "товаров"
+    "items": "товаров",
+    "helper": "Official and third-party items, with purchases centralized in Wallet.",
+    "noProductsTitle": "No items found",
+    "clearFilters": "Clear filters"
   },
   "myItems": {
     "title": "My Items",
@@ -989,6 +996,16 @@
     "title": "Ваши DuelCoins, предметы и заказы в одном месте.",
     "description": "Заказы",
     "orders": "История",
-    "history": "Еженедельные"
+    "history": "Еженедельные",
+    "subtitle": "Manage DuelCoins, purchases, items, orders, and history in one place.",
+    "goMarketplace": "Go to Marketplace"
+  },
+  "battlePass": {
+    "freeTrack": "Free",
+    "levelProgress": "Level {{level}} • {{wins}} wins",
+    "missingWins": "{{count}} wins to reach level {{level}}",
+    "maxLevel": "Max level reached",
+    "rankingHint": "Win ranked duels to level up.",
+    "levelShort": "Lv. {{level}}"
   }
 }
