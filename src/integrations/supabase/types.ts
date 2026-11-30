@@ -3414,6 +3414,10 @@ export type Database = {
         }[]
       }
       validate_marketplace_coupon: { Args: { p_code: string }; Returns: Json }
+      verify_party_room_password: {
+        Args: { _password: string; _room_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       account_type: "free" | "pro"

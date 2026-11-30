@@ -15,6 +15,13 @@
       "when": 1795978669089,
       "tag": "0001_tighten_shared_data_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795999363463,
+      "tag": "0002_hide_party_room_passwords",
+      "breakpoints": true
     }
   ]
 }

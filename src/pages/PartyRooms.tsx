@@ -175,12 +175,10 @@ export default function PartyRooms() {
   const enterRoom = async (room: PartyRoomRow) => {
     if (room.is_private && room.host_id !== userId) {
       const typed = joinPassword[room.id] ?? "";
-      const { data } = await supabase
-        .from("party_rooms")
-        .select("id")
-        .eq("id", room.id)
-        .eq("password", typed)
-        .maybeSingle();
+      const { data } = await supabase.rpc("verify_party_room_password", {
+        _room_id: room.id,
+        _password: typed,
+      });
       if (!data) {
         toast.error("Senha incorreta");
         return;
