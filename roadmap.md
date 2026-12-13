@@ -52,4 +52,4 @@
 ## Campanha Google Ads multilíngue
 - [ ] Concluir o plano (países por idioma, pesquisa, tipo de campanha, textos) — aguardando respostas do usuário
 - [ ] Conectar a conta Google Ads ao projeto — aguardando o dono da conexão compartilhá-la com o proprietário do projeto
-- [ ] Instalar a medição de cadastro do Google Ads e criar as campanhas da primeira onda (pt-BR, en, es)
+- [ ] Instalar a medição de cadastro do Google Ads e criar as campanhas na ordem Brasil → EUA → demais países
