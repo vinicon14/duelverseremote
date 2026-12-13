@@ -17,7 +17,8 @@ const LandingSEO = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SEOHead
-        tKey="home"
+        title="Yu-Gi-Oh online: duelos remotos e Arena Digital | Duelverse"
+        description="Conheça o Duelverse para jogar Yu-Gi-Oh online: duelos com cartas físicas por videochamada, Arena Digital, deck builder e torneios."
         path="/duelverse-yugioh-duelos-online"
         gameSchema={true}
         breadcrumbs={[

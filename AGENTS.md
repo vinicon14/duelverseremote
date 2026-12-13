@@ -13,6 +13,7 @@
 - Keep the legacy duel password column NULL-enforced; active rooms stay discoverable, while finished private rooms are readable only by participants and moderation roles.
 - Tournament match reads must follow visible parent tournaments or participant/moderation access; internal judge records are limited to their owner and moderation roles.
 - Keep i18n `nonExplicitSupportedLngs` false because supported locale codes include regional variants without base-language resources.
+- Keep public indexable paths and genuine language alternates in `src/utils/seoRoutes.ts`; both sitemap generators share it to avoid nonexistent URLs and generation-date lastmod values. Canonicals identify the actual pathname, excluding tracking parameters; untranslated localized copies remain reachable but noindex.
 - Route-entry animations must use opacity only, never transform keyframes; animated transforms make fixed headers and full-screen panels relative to the page instead of the viewport.
 - Keep dashboards document-scrollable and shared dialogs height-bounded with overflow scrolling; fixed mobile editors, chat and video feeds must reserve the bottom navigation footprint.
 - Keep Pro upsells and the mobile PC shortcut in document flow, and reserve desktop edge-navigation gutters; secondary actions must not cover primary content.

@@ -12,6 +12,7 @@ import { Window } from "happy-dom";
 
 import { resources } from "../src/i18n/resources";
 import { SUPPORTED_LANGUAGES } from "../src/i18n/countries";
+import { generateSeoSitemap } from "../src/utils/seoRoutes";
 
 // Provide minimal browser globals BEFORE any page-component imports so that
 // code evaluated at module scope (i18n detection, supabase init) can run safely.
@@ -55,14 +56,14 @@ const PUBLIC_ROUTE_CONFIG: Omit<PublicPage, "component">[] = [
   { route: "/", localized: true, changefreq: "daily", priority: "1.0" },
   { route: "/duels", localized: false, changefreq: "daily", priority: "0.9" },
   { route: "/tournaments", localized: false, changefreq: "daily", priority: "0.9" },
-  { route: "/duelverse-yugioh-duelos-online", localized: true, changefreq: "weekly", priority: "0.9" },
-  { route: "/como-jogar-yugioh-online", localized: true, changefreq: "weekly", priority: "0.9" },
-  { route: "/deck-builder-yugioh", localized: true, changefreq: "weekly", priority: "0.9" },
-  { route: "/torneios-yugioh-online", localized: true, changefreq: "weekly", priority: "0.9" },
-  { route: "/yugioh-remote-duel", localized: true, changefreq: "weekly", priority: "0.9" },
-  { route: "/dueling-book-alternativa", localized: true, changefreq: "weekly", priority: "0.9" },
-  { route: "/yugioh-omega-alternativa", localized: true, changefreq: "weekly", priority: "0.9" },
-  { route: "/duelverse-discord", localized: true, changefreq: "weekly", priority: "0.9" },
+  { route: "/duelverse-yugioh-duelos-online", localized: false, changefreq: "weekly", priority: "0.9" },
+  { route: "/como-jogar-yugioh-online", localized: false, changefreq: "weekly", priority: "0.9" },
+  { route: "/deck-builder-yugioh", localized: false, changefreq: "weekly", priority: "0.9" },
+  { route: "/torneios-yugioh-online", localized: false, changefreq: "weekly", priority: "0.9" },
+  { route: "/yugioh-remote-duel", localized: false, changefreq: "weekly", priority: "0.9" },
+  { route: "/dueling-book-alternativa", localized: false, changefreq: "weekly", priority: "0.9" },
+  { route: "/yugioh-omega-alternativa", localized: false, changefreq: "weekly", priority: "0.9" },
+  { route: "/duelverse-discord", localized: false, changefreq: "weekly", priority: "0.9" },
 ];
 
 const LANGUAGES = SUPPORTED_LANGUAGES.map((l) => l.code);
@@ -143,38 +144,6 @@ async function renderPage(
   fs.writeFileSync(outputPath, template);
 }
 
-function localizedHref(route: string, lang: string): string {
-  const prefix = lang === DEFAULT_LANG ? "" : `/${lang}`;
-  const cleanRoute = route === "/" ? "" : route;
-  return `${BASE_URL}${prefix}${cleanRoute || "/"}`.replace(/\/$/, route === "/" ? "/" : "");
-}
-
-function buildSitemap(pages: PublicPage[]): string {
-  const today = new Date().toISOString().slice(0, 10);
-  const urlEntries = pages
-    .map((page) => {
-      const loc = `${BASE_URL}${page.route === "/" ? "/" : page.route}`;
-      const lines = [
-        `  <url>`,
-        `    <loc>${loc}</loc>`,
-        `    <lastmod>${today}</lastmod>`,
-        `    <changefreq>${page.changefreq}</changefreq>`,
-        `    <priority>${page.priority}</priority>`,
-      ];
-      if (page.localized) {
-        lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}"/>`);
-        for (const lang of LANGUAGES) {
-          lines.push(`    <xhtml:link rel="alternate" hreflang="${lang}" href="${localizedHref(page.route, lang)}"/>`);
-        }
-      }
-      lines.push(`  </url>`);
-      return lines.join("\n");
-    })
-    .join("\n");
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urlEntries}\n</urlset>\n`;
-}
-
 async function main() {
   // Dynamically import page modules AFTER happy-dom globals are set,
   // so any module-level browser-API access in app code runs safely.
@@ -237,7 +206,7 @@ async function main() {
     }
   }
 
-  const sitemap = buildSitemap(pages);
+  const sitemap = generateSeoSitemap();
   fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), sitemap);
   console.log(`Wrote sitemap.xml and prerendered ${renderedCount} indexable pages`);
 }

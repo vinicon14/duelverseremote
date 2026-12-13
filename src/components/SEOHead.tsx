@@ -10,9 +10,9 @@ import * as HelmetAsync from "react-helmet-async";
 const Helmet = HelmetAsync.Helmet;
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
-import { SUPPORTED_LANGUAGES } from "@/i18n/countries";
+import { SEO_BASE_URL, normalizeSeoPath, seoLanguagePrefix, seoAlternates } from "@/utils/seoRoutes";
 
-const BASE_URL = "https://duelverse.site";
+const BASE_URL = SEO_BASE_URL;
 
 const OG_LOCALE_MAP: Record<string, string> = {
   "pt-BR": "pt_BR",
@@ -40,7 +40,7 @@ interface SEOHeadProps {
   title?: string;
   description?: string;
   keywords?: string;
-  /** Current path (defaults to "/"). */
+  /** Base path used for supported translations; canonical always identifies the actual route. */
   path?: string;
   image?: string;
   /** Enable Yu-Gi-Oh! VideoGame schema markup */
@@ -56,7 +56,7 @@ export const SEOHead = ({
   title,
   description,
   keywords,
-  path = "/",
+  path,
   image,
   gameSchema = false,
   noindex = false,
@@ -64,19 +64,19 @@ export const SEOHead = ({
 }: SEOHeadProps) => {
   const { t, i18n } = useTranslation();
   const location = useLocation();
-  const lng = i18n.language;
+  const localizedPrefix = seoLanguagePrefix(location.pathname);
+  const basePath = path ?? (localizedPrefix ? location.pathname.slice(localizedPrefix.length + 1) || "/" : location.pathname);
+  const translatedContent = basePath === "/" || !!tKey && !title;
+  const lng = translatedContent ? i18n.language : "pt-BR";
   const ogLocale = OG_LOCALE_MAP[lng] ?? "en_US";
 
   const finalTitle = title ?? t(`seo.${tKey}Title`);
   const finalDescription = description ?? t(`seo.${tKey}Description`);
   const finalKeywords = keywords ?? t(`seo.${tKey}Keywords`, { defaultValue: "" });
-  const localizedPrefix = SUPPORTED_LANGUAGES
-    .filter((l) => l.code !== "pt-BR")
-    .find((l) => location.pathname === `/${l.code}` || location.pathname.startsWith(`/${l.code}/`))?.code;
-  const canonicalPath = localizedPrefix
-    ? (location.pathname === `/${localizedPrefix}` ? `/${localizedPrefix}/` : location.pathname.replace(/\/$/, ""))
-    : path;
+  const canonicalPath = normalizeSeoPath(location.pathname);
   const canonical = `${BASE_URL}${canonicalPath}`;
+  const preventIndexing = noindex || (!!localizedPrefix && basePath !== "/");
+  const alternates = seoAlternates(basePath, preventIndexing);
   const ogImage = image ?? "https://duelverse.site/og-image.png";
 
   return (
@@ -88,34 +88,28 @@ export const SEOHead = ({
       {finalKeywords && <meta name="keywords" content={finalKeywords} />}
       <meta
         name="robots"
-        content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
+        content={preventIndexing ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
       />
       <meta
         name="googlebot"
-        content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
+        content={preventIndexing ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
       />
       <link rel="canonical" href={canonical} />
 
       {/* hreflang alternates so Google serves the right language per region */}
-      {SUPPORTED_LANGUAGES.map((l) => {
-        const isDefault = l.code === "pt-BR";
-        const href = isDefault
-          ? `${BASE_URL}${path}`
-          : `${BASE_URL}/${l.code}${path}`;
-        return (
+      {alternates.map(alternate => (
           <link
-            key={l.code}
+            key={alternate.language}
             rel="alternate"
-            hrefLang={l.code}
-            href={href}
+            hrefLang={alternate.language}
+            href={alternate.href}
           />
-        );
-      })}
-      <link rel="alternate" hrefLang="x-default" href={`${BASE_URL}${path}`} />
+      ))}
 
       {/* Open Graph */}
       <meta property="og:type" content="website" />
       <meta property="og:url" content={canonical} />
+      <meta name="twitter:url" content={canonical} />
       <meta property="og:title" content={finalTitle} />
       <meta property="og:description" content={finalDescription} />
       <meta property="og:image" content={ogImage} />
@@ -131,9 +125,9 @@ export const SEOHead = ({
       {/* Structured data localized */}
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",
-        "@type": "WebSite",
+        "@type": "WebPage",
         name: "Duelverse",
-        url: BASE_URL,
+        url: canonical,
         inLanguage: lng,
         description: finalDescription,
       })}</script>

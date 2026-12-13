@@ -1,11 +1,12 @@
 /**
  * SEO Links Section
  * Provides crawlable internal links between all SEO landing pages.
- * Uses real <a> tags so search engine crawlers can discover every URL
- * even before JavaScript hydrates.
+ * React Router links render crawlable anchors without reloading the app.
  */
+import { Link } from "react-router-dom";
 const SEO_LINKS = [
   { href: "/", label: "Duelverse — Início" },
+  { href: "/comece", label: "Como começar no Duelverse" },
   { href: "/duels", label: "Duelos Yu-Gi-Oh Online" },
   { href: "/tournaments", label: "Torneios no Duelverse" },
   { href: "/duelverse-yugioh-duelos-online", label: "Yu-Gi-Oh Online no Duelverse" },
@@ -27,12 +28,12 @@ export const SEOLinksSection = () => {
           <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {SEO_LINKS.map((link) => (
               <li key={link.href}>
-                <a
-                  href={link.href}
+                <Link
+                  to={link.href}
                   className="text-sm text-muted-foreground hover:text-primary transition-colors underline-offset-4 hover:underline"
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES, type LanguageCode } from "@/i18n/countries";
+import NotFound from "@/pages/NotFound";
 
 interface LocalizedRouteProps {
   component: React.ComponentType;
@@ -19,7 +20,7 @@ export const LocalizedRoute = ({ component: Component }: LocalizedRouteProps) =>
     }
   }, [lang, i18n]);
 
-  return <Component />;
+  return lang && supported.has(lang as LanguageCode) && lang !== "pt-BR" ? <Component /> : <NotFound />;
 };
 
 export default LocalizedRoute;

@@ -26,3 +26,13 @@ A leitura atual confirma que o Google Search Console não está vinculado a este
 - As versões alternativas por idioma são anunciadas até em páginas que não têm essas rotas.
 
 Após aprovação, corrigir os problemas confirmados no código, testar títulos e endereços no navegador e manter pendente qualquer configuração externa que dependa de acesso. Preservar a marca e as funcionalidades; não publicar automaticamente.
+
+## Resultado após aprovação
+
+Metadados iniciais em português, títulos e descrições específicos, endereços canônicos e `og:url` únicos por página, parâmetros de campanha excluídos e versões por idioma limitadas à landing traduzida. Cópias de guias sem tradução continuam acessíveis, mas não são indexáveis. Endereços inexistentes recebem `noindex`.
+
+O mapa foi regenerado com 27 URLs reais, incluindo `/comece`, sem datas de geração usadas como `lastmod`. O mecanismo existente foi preservado; a pré-renderização opcional usa a mesma definição do mapa.
+
+Testes de metadados em sete páginas e do mapa servido passaram no navegador. Os 191 testes unitários passaram, incluindo três testes de SEO; compilação sem erros. O script de pré-renderização opcional não foi executado. Persistem erros já existentes da inicialização PWA e de conexão no ambiente de prévia, sem impedir as verificações de SEO.
+
+O único alerta registrado permanece `failing`: Google Search Console ainda não foi vinculado, verificado nem recebeu submissão do mapa. A conexão foi consultada novamente e continua não vinculável por falta de acesso do proprietário do projeto. Não marcar como corrigido sem concluir esses passos. Nada foi publicado; o domínio público recebe estas alterações somente na próxima publicação.

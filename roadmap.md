@@ -1,5 +1,11 @@
 # Roadmap
 
+## SEO aprovado — 13/12/2026
+- [x] Corrigir metadados, endereços canônicos e versões por idioma
+- [x] Corrigir mapa do site sem páginas inexistentes nem datas artificiais — 27 URLs
+- [x] Validar metadados em sete páginas e executar 191 testes; compilação sem erros
+- [ ] Concluir Google Search Console — depende de o dono da conexão compartilhar acesso com o proprietário do projeto
+
 ## Movimentação na Arena Digital — 13/12/2026
 - [x] Reproduzir o bloqueio de ações do cemitério e banimento e corrigir o menu dentro da janela
 - [x] Permitir escolher destino no campo e unificar movimentações por identidade de carta
