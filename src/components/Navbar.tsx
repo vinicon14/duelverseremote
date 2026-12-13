@@ -173,14 +173,23 @@ export const Navbar = () => {
     if (!mobile) {
       return (
         <>
-          {groups.map((group) => (
-            <div key={group.id} className="flex items-center space-x-1 min-w-max">
-              <span className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {group.label}
-              </span>
-              {group.items.map((item) => renderLink(item, itemIcons[item.to]))}
-            </div>
-          ))}
+          {groups.map((group) => {
+            const primary = group.items[0];
+            const label = group.id === "deck" ? "Deckbuild" : primary.label;
+            return (
+              <div key={group.id} className="flex items-center min-w-max">
+                {renderLink({ ...primary, label }, itemIcons[primary.to])}
+                {group.items.length > 1 && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-5" aria-label={`Mais em ${label}`}>⌄</Button></DropdownMenuTrigger>
+                    <DropdownMenuContent align="start">
+                      {group.items.slice(1).map(item => <DropdownMenuItem key={item.to} asChild><Link to={item.to}>{item.label}</Link></DropdownMenuItem>)}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+            );
+          })}
           {extraLinks.map((link) => renderLink(link, link.icon))}
         </>
       );

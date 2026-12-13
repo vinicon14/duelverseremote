@@ -23,7 +23,7 @@ const NAV_ITEMS = [
 
 /** Single source of truth for the four mobile destinations and their order. */
 export const createMobileNavItems = (t: Translate) =>
-  NAV_ITEMS.map(({ to, icon, key, fallback }) => ({ to, icon, label: t(key, fallback) }));
+  NAV_ITEMS.map(({ to, icon, key, fallback }) => ({ to, icon, label: to === "/deck-builder" ? "Deckbuild" : t(key, fallback) }));
 
 /** The bar belongs to the logged-in dashboard, never to public landing or rooms with their own controls. */
 export const shouldShowMobileBottomNav = (pathname: string, userId?: string | null) => {

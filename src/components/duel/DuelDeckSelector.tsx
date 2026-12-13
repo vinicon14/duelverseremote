@@ -20,9 +20,10 @@ interface DuelDeckSelectorProps {
   decks: SavedDeckChoice[];
   loading: boolean;
   onConfirm: (deck: SavedDeckChoice) => void;
+  onLeave: () => void;
 }
 
-export function DuelDeckSelector({ open, decks, loading, onConfirm }: DuelDeckSelectorProps) {
+export function DuelDeckSelector({ open, decks, loading, onConfirm, onLeave }: DuelDeckSelectorProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   useEffect(() => {
     if (!selectedId && decks.length) setSelectedId(decks[0].id);
@@ -61,6 +62,7 @@ export function DuelDeckSelector({ open, decks, loading, onConfirm }: DuelDeckSe
             <Button className="w-full" disabled={!selected} onClick={() => selected && onConfirm(selected)}>Confirmar e abrir a Arena</Button>
           </div>
         )}
+        <Button variant="ghost" className="w-full" onClick={onLeave}>Sair da sala</Button>
       </DialogContent>
     </Dialog>
   );

@@ -31,7 +31,7 @@ i18n
     resources,
     fallbackLng: "en",
     supportedLngs: SUPPORTED,
-    nonExplicitSupportedLngs: true,
+    nonExplicitSupportedLngs: false,
     interpolation: { escapeValue: false },
     detection: {
       // 1) preferência explícita do usuário, 2) idioma do navegador,

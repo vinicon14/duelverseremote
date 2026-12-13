@@ -29,7 +29,7 @@ export function SmartPlacementModal({ open, card, zone, source, onClose, onPlace
         <div className="flex items-center gap-3">
           <img src={card.card_images?.[0]?.image_url_small} alt="" className="h-20 w-auto rounded-md" />
           <div className="grid flex-1 gap-2">
-            {isMonster ? (
+            {isMonster && !isPendulumScale ? (
               <>
                 <Button size="sm" onClick={() => onPlace(false, "attack")} className="justify-start gap-2">
                   <Sword className="h-4 w-4" /> Posição de Ataque

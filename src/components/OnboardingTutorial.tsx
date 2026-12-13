@@ -16,7 +16,7 @@ const steps = [
   {
     icon: Sparkles,
     title: "Bem-vindo ao Duelverse! ⚔️",
-    body: "A plataforma definitiva para duelar Yu-Gi-Oh!, Magic: The Gathering e Pokémon TCG online com jogadores do mundo todo.",
+    body: "Duele Yu-Gi-Oh! online com jogadores do mundo todo nos formatos YGO Advanced, Rush Duel e Genesis.",
     cta: "Vamos começar!",
   },
   {

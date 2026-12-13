@@ -34,6 +34,7 @@ const CreateTournament = () => {
   const { toast } = useToast();
   const { activeTcg } = useTcg();
   const [name, setName] = useState("");
+  const [serverFormat, setServerFormat] = useState("tcg_ocg");
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -63,7 +64,7 @@ const CreateTournament = () => {
 
     try {
       // Use RPC function to handle prize pool deduction atomically
-      const { data, error } = await (supabase as any).rpc("create_normal_tournament", {
+      const { data, error } = await (supabase as any).rpc("create_normal_tournament_for_server", {
         p_name: name,
         p_description: description,
         p_start_date: startDate,
@@ -74,6 +75,7 @@ const CreateTournament = () => {
         p_tournament_type: tournamentType,
         p_requires_decklist: requiresDecklist,
         p_tcg_type: activeTcg,
+        p_server_format: serverFormat,
       });
 
       if (error) throw error;
@@ -117,6 +119,13 @@ const CreateTournament = () => {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="tournament-server">Servidor / Formato</Label>
+                <Select value={serverFormat} onValueChange={setServerFormat}>
+                  <SelectTrigger id="tournament-server"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="tcg_ocg">TCG/OCG</SelectItem><SelectItem value="master_duel">Master Duel</SelectItem></SelectContent>
+                </Select>
+              </div>
               <div>
                 <label htmlFor="name" className="block text-sm font-medium mb-1">Nome do Torneio</label>
                 <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />

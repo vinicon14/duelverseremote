@@ -11,15 +11,16 @@
 - [ ] Lobby Inteligente de Torneios (fase própria — próximo passo)
 
 ## Documento Conceitual Duelverse 2.0 — 13/12/2026
-- [ ] Auditar o documento inteiro contra o código e registrar o que já existe
-- [ ] Perfil e permissões: placar público, decks e acesso Pro a Meus Torneios
-- [ ] Navegação e idiomas: jornada principal enxuta sem quebrar URLs
-- [ ] Salas: criação por formato/modalidade/privacidade e fim de salas fantasmas
-- [ ] Torneios: verificados, inscrição, reporte sem dupla vitória e bye com vitória
-- [ ] Admin: métricas por período/servidor e torneios verificados
-- [ ] Arena: seleção de deck, Smart Click, invocações, pilhas e privacidade da mão
-- [ ] Testes de regras, regressão, build e fluxos principais em desktop/mobile
-- [ ] Publicar somente depois de concluir e validar todas as fases
-- [ ] Remover vendas avulsas de cosméticos; monetização somente Pro e torneios (decidido)
-- [ ] Menu principal com quatro abas: Duelos, Torneios, Deckbuild e Amigos (confirmado)
-- [ ] Manter o painel administrativo separado do menu principal
+- [x] Auditar documento e registrar aceite em docs/superpowers/reviews/2026-12-13-duelverse-document-acceptance.md
+- [x] Perfil público com placar, decks, selo Pro e eventos próprios em Meus Torneios
+- [x] Quatro abas principais e preservação dos destinos/URLs secundários
+- [x] Salas por formato/modalidade/privacidade, senha no servidor e presença por sessão
+- [x] Torneios verificados, inscrição transacional, derrota dupla, vitória no bye e filtro Master Duel/TCG-OCG
+- [x] Admin com duas áreas principais e indicadores por período/servidor em DC
+- [x] Arena com Smart Click, ações contextuais, matérias, Pêndulo e privacidade
+- [x] Remover venda avulsa, preservar itens/pedidos antigos, manter admin separado
+- [x] Testar idioma, sala privada digital, deck, Smart Click, saída e quatro abas mobile
+- [x] Validar dados: bye, idempotência e correção do placar
+- [ ] Validar chamadas e sincronização com duas contas em redes reais — depende de ambiente/dispositivos e relay externo
+- [ ] Reconciliação financeira em reais e gráfico por origem — depende de registros/atribuição de pagamentos, não converter DC arbitrariamente
+- [ ] Publicar apenas após validação integral — bloqueado pelos itens anteriores e pelos limites registrados no aceite

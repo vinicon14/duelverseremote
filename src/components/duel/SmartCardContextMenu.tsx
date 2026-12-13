@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Eye, Flame, Ban, Hand, ArrowUp, ArrowDown, Plus, Minus, BookOpen } from "lucide-react";
 import type { GameCard } from "./DuelFieldBoard";
 
-export type SmartCardAction = "details" | "reveal" | "graveyard" | "banish" | "banishDown" | "hand" | "topDeck" | "bottomDeck" | "addCounter" | "removeCounter";
+export type SmartCardAction = "details" | "reveal" | "graveyard" | "banish" | "banishDown" | "hand" | "topDeck" | "bottomDeck" | "addCounter" | "removeCounter" | "invoke" | "fieldActions";
 
 interface SmartCardContextMenuProps {
   card: GameCard;
@@ -45,6 +45,8 @@ export function SmartCardContextMenu({ card, source, x, y, onAction, onClose }: 
     >
       <p className="truncate px-2 py-1 text-xs font-semibold">{card.name}</p>
       {action("details", "Ver detalhes", <BookOpen className="h-3.5 w-3.5" />)}
+      {source === "field" && action("fieldActions", "Posição, revelar e matérias", <Eye className="h-3.5 w-3.5" />)}
+      {source === "pile" && action("invoke", "Invocar na primeira zona livre", <Plus className="h-3.5 w-3.5" />)}
       {source === "hand" && action("reveal", "Revelar somente esta carta", <Eye className="h-3.5 w-3.5" />)}
       {action("graveyard", "Enviar ao Cemitério", <Flame className="h-3.5 w-3.5" />)}
       {action("banish", "Banir virada para cima", <Ban className="h-3.5 w-3.5" />)}

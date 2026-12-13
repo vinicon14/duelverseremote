@@ -2,6 +2,8 @@ export const ACTIONABLE_NOTIFICATION_TYPES = [
   "tournament_round",
   "tournament_report",
   "tournament_result",
+  "tournament_conflict",
+  "tournament_manual_review",
   "subscription",
   "pro_status",
   "duel_invite",

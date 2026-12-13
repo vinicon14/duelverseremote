@@ -38,7 +38,7 @@ const Tournaments = () => {
   useBanCheck();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const defaultTab = searchParams.get("mode") === "weekly" ? "weekly" : "upcoming";
   const { toast } = useToast();
   const { isAdmin } = useAdmin();
@@ -66,7 +66,7 @@ const Tournaments = () => {
     };
 
     initialize();
-  }, [activeTcg, userCountry]);
+  }, [activeTcg, userCountry, searchParams]);
 
   const checkAuth = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -82,7 +82,7 @@ const Tournaments = () => {
 
   const fetchTournaments = async () => {
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from('tournaments')
         .select(`
           *,
@@ -90,6 +90,9 @@ const Tournaments = () => {
         `)
         .eq('tcg_type', activeTcg)
         .order('start_date', { ascending: true });
+      const serverFormat = searchParams.get('server');
+      if (serverFormat === 'master_duel' || serverFormat === 'tcg_ocg') query = query.eq('server_format', serverFormat);
+      const { data, error } = await query;
 
       if (error) throw error;
 
@@ -345,6 +348,10 @@ const Tournaments = () => {
           )}
         </div>
 
+        <p className="mb-4 text-sm text-muted-foreground">Servidor: {activeTcg === 'yugioh' ? 'YGO Advanced' : activeTcg === 'genesis' ? 'Genesis' : 'Rush Duel'} · Eventos compatíveis com seu perfil</p>
+        <div className="mb-4 flex flex-wrap gap-2" aria-label="Filtrar torneios por servidor">
+          {([['all', 'Todos'], ['master_duel', 'Master Duel'], ['tcg_ocg', 'TCG/OCG']] as const).map(([value, label]) => <Button key={value} size="sm" variant={(searchParams.get('server') || 'all') === value ? 'default' : 'outline'} onClick={() => setSearchParams(prev => { if (value === 'all') prev.delete('server'); else prev.set('server', value); return prev; })}>{label}</Button>)}
+        </div>
         <Tabs defaultValue={defaultTab} className="space-y-4 sm:space-y-6 animate-fade-in-up delay-150">
           <TabsList className="w-full sm:w-auto grid grid-cols-4 sm:inline-flex">
             <TabsTrigger value="upcoming" className="text-xs sm:text-sm">

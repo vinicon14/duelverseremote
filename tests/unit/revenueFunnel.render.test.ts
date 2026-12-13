@@ -347,8 +347,8 @@ describe('torneios', () => {
     db.rpc = () => Promise.resolve({ data: { success: false, message: 'Saldo insuficiente' }, error: null });
     await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     await flush();
-    expect(db.rpcCalls).toEqual(['create_normal_tournament']);
-    expect(db.rpcArgs[0]).toMatchObject({ p_tcg_type: 'yugioh' });
+    expect(db.rpcCalls).toEqual(['create_normal_tournament_for_server']);
+    expect(db.rpcArgs[0]).toMatchObject({ p_tcg_type: 'yugioh', p_server_format: 'tcg_ocg' });
     expect(events('tournament_create')).toEqual([]);
 
     db.rpc = () => Promise.resolve({ data: { success: true }, error: null });

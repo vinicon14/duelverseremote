@@ -1,0 +1,1 @@
+ALTER TABLE public.duel_room_secrets ALTER CONSTRAINT duel_room_secrets_duel_id_fkey DEFERRABLE INITIALLY DEFERRED;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { FieldState, GameCard } from "@/components/duel/DuelFieldBoard";
 import {
   canUseZoneForCard,
+  resolvePendulumSummon,
   moveFieldCard,
   resolveExtraSummon,
   reviveCardFromPile,
@@ -149,5 +150,28 @@ describe("privacidade do estado público", () => {
   it("mantém os dados somente quando a carta está revelada", () => {
     const visible = card("Pública", "Normal Spell", { isFaceDown: false });
     expect(toPublicCard(visible, "back.jpg").name).toBe("Pública");
+  });
+});
+
+describe("invocação Pêndulo", () => {
+  it("permite escalas apenas nas extremidades", () => {
+    const p = card("Escala", "Pendulum Effect Monster");
+    expect(canUseZoneForCard(p, "spell1")).toBe(true);
+    expect(canUseZoneForCard(p, "spell5")).toBe(true);
+    expect(canUseZoneForCard(p, "spell3")).toBe(false);
+  });
+  it("invoca simultaneamente da mão e do Extra virado para cima", () => {
+    const a = card("Mão");
+    const b = card("Extra", "Pendulum Effect Monster", { isFaceDown: false });
+    const result = resolvePendulumSummon(state({ hand: [a], extraDeck: [b] }), [a.instanceId, b.instanceId]);
+    expect(result.monster1?.instanceId).toBe(a.instanceId);
+    expect(result.monster2?.instanceId).toBe(b.instanceId);
+    expect(result.hand).toHaveLength(0);
+    expect(result.extraDeck).toHaveLength(0);
+  });
+  it("não remove nenhuma carta se faltarem zonas", () => {
+    const a = card("A"), b = card("B");
+    const full = state({ monster1: card("1"), monster2: card("2"), monster3: card("3"), monster4: card("4"), hand: [a, b] });
+    expect(resolvePendulumSummon(full, [a.instanceId, b.instanceId])).toBe(full);
   });
 });

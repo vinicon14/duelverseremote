@@ -537,7 +537,7 @@ const DuelRoom = () => {
             .select('user_id')
             .eq('duel_id', id)
             .neq('user_id', userId)
-            .single();
+            .maybeSingle();
 
           if (queueData?.user_id) {
             await supabase
@@ -1257,6 +1257,7 @@ const DuelRoom = () => {
       
       <DuelDeckSelector
         open={!!duel && duel.duel_mode === 'digital' && !!isParticipant && !digitalDeckConfirmed}
+        onLeave={handleLeave}
         decks={savedDecks}
         loading={savedDecksLoading}
         onConfirm={(deck) => {

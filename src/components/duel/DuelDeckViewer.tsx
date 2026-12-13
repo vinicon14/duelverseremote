@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
@@ -43,6 +44,9 @@ import {
   canUseZoneForCard,
   moveFieldCard,
   resolveExtraSummon,
+  resolvePendulumSummon,
+  isPendulum,
+  isMonster,
   reviveCardFromPile,
   sendFieldCardToGraveyard,
   toPublicCard,
@@ -236,6 +240,8 @@ export const DuelDeckViewer = ({
     materialIds: string[];
   } | null>(null);
   const [selectedMaterialIds, setSelectedMaterialIds] = useState<string[]>([]);
+  const [pendulumOpen, setPendulumOpen] = useState(false);
+  const [pendulumIds, setPendulumIds] = useState<string[]>([]);
   const [smartPlacementZone, setSmartPlacementZone] = useState<FieldZoneType | null>(null);
   const [cardContextMenu, setCardContextMenu] = useState<{
     card: GameCard;
@@ -931,6 +937,13 @@ export const DuelDeckViewer = ({
         };
       });
     } else if (smartSelection.source === 'extraDeck') {
+      if (isPendulum(smartSelection.card) && smartSelection.card.isFaceDown === false && smartSelection.materialIds.length === 0) {
+        const zone = smartPlacementZone as SingleFieldZone;
+        if (fieldState[zone]) { toast.error('A zona está ocupada.'); return; }
+        setFieldState(prev => ({ ...prev, extraDeck: prev.extraDeck.filter(c => c.instanceId !== smartSelection.card.instanceId), [zone]: { ...smartSelection.card, isFaceDown: false, position } }));
+        clearSmartClick();
+        return;
+      }
       const next = resolveExtraSummon(
         fieldState,
         smartSelection.card.instanceId,
@@ -1253,6 +1266,11 @@ export const DuelDeckViewer = ({
     if (!context) return;
     const { card, source, zone } = context;
 
+    if (action === 'fieldActions' && source === 'field' && zone) {
+      setCardActionsModal({ open: true, card, zone });
+      setCardContextMenu(null);
+      return;
+    }
     if (action === 'details') {
       setSelectedEffectCard(card);
       setEffectModalOpen(true);
@@ -1266,13 +1284,13 @@ export const DuelDeckViewer = ({
     }
     if (source === 'pile' && zone) {
       const actionMap: Partial<Record<SmartCardAction, string>> = {
-        graveyard: 'toGY', banish: 'toBanished', hand: 'toHand', topDeck: 'toTop', bottomDeck: 'toBottom',
+        graveyard: 'toGY', banish: 'toBanished', hand: 'toHand', topDeck: 'toTop', bottomDeck: 'toBottom', invoke: 'toField',
       };
       if (action === 'banishDown') {
         setFieldState(prev => ({
           ...prev,
           [zone]: (prev[zone as PileZone] as GameCard[]).filter(item => item.instanceId !== card.instanceId),
-          banished: [...prev.banished, { ...card, isFaceDown: true }],
+          banished: [...prev.banished.filter(item => item.instanceId !== card.instanceId), { ...card, isFaceDown: true }],
         }));
       } else if (actionMap[action]) {
         handleZoneViewerAction(actionMap[action], card, context.index ?? 0);
@@ -1465,7 +1483,7 @@ export const DuelDeckViewer = ({
   const containerClasses = isMobileArenaEmbedded
     ? "absolute inset-0 z-10 bg-card flex flex-col overflow-hidden"
     : embedded
-    ? "absolute inset-0 z-10 bg-card flex flex-col"
+    ? "absolute inset-x-0 bottom-0 top-16 z-10 bg-card flex flex-col"
     : isFullscreen
     ? "fixed inset-4 z-50 bg-card/98 backdrop-blur-md border border-border rounded-xl shadow-2xl flex flex-col"
     : cn(
@@ -1534,7 +1552,7 @@ export const DuelDeckViewer = ({
                     onClick={onClose}
                   >
                     <X className="h-3 w-3" />
-                    Sair
+                    Fechar Arena
                   </Button>
                   <Button
                     variant="ghost"
@@ -1572,6 +1590,9 @@ export const DuelDeckViewer = ({
               </div>
             )}
 
+            {isPendulum(fieldState.spell1 || { type: '' } as GameCard) && isPendulum(fieldState.spell5 || { type: '' } as GameCard) && (
+              <Button size="sm" variant="ghost" className="h-7 shrink-0 text-xs" onClick={() => { setPendulumIds([]); setPendulumOpen(true); }}>Invocação Pêndulo</Button>
+            )}
             {/* Attach mode banner */}
             {attachMode && (
               <div className="bg-blue-500/20 border-b border-blue-500 p-2 flex items-center justify-between flex-shrink-0">
@@ -1689,6 +1710,7 @@ export const DuelDeckViewer = ({
                       {fieldState.hand.map((card) => (
                         <div
                           key={card.instanceId}
+                          data-testid="arena-hand-card"
                           className={cn(
                             "relative group cursor-pointer rounded-sm",
                             smartSelection?.card.instanceId === card.instanceId && "ring-2 ring-primary"
@@ -1726,6 +1748,9 @@ export const DuelDeckViewer = ({
                     shufflingDeck={isShuffling}
 
                     onCardClick={handleCardOnFieldClick}
+                    onCardContextMenu={(card, zone, e) => setCardContextMenu({ card, source: 'field', zone, x: e.clientX, y: e.clientY })}
+                    selectedCardIds={[...selectedMaterialIds, ...(smartSelection ? [smartSelection.card.instanceId] : [])]}
+                    onZoneContextMenu={(zone, e) => zone === 'deck' && setDeckContextMenu({ x: e.clientX, y: e.clientY })}
                     onCardDrop={handleCardDrop}
                     isFullscreen={isFullscreen}
                     playmatUrl={equippedPlaymatUrl}
@@ -1757,6 +1782,21 @@ export const DuelDeckViewer = ({
         occupiedZones={getOccupiedZones()}
       />
 
+      <Dialog open={pendulumOpen} onOpenChange={setPendulumOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle>Invocação Pêndulo</DialogTitle><DialogDescription>Selecione monstros da mão e Pêndulos virados para cima do Extra Deck. A arena é manual: confirme as escalas e regras.</DialogDescription></DialogHeader>
+          <div className="grid max-h-64 gap-2 overflow-y-auto">
+            {[...fieldState.hand.filter(isMonster), ...fieldState.extraDeck.filter(c => isPendulum(c) && c.isFaceDown === false)].map(c => (
+              <Button key={c.instanceId} variant={pendulumIds.includes(c.instanceId) ? 'default' : 'outline'} aria-pressed={pendulumIds.includes(c.instanceId)} onClick={() => setPendulumIds(ids => ids.includes(c.instanceId) ? ids.filter(id => id !== c.instanceId) : [...ids, c.instanceId])}>{c.name}</Button>
+            ))}
+          </div>
+          <Button disabled={!pendulumIds.length} onClick={() => {
+            const next = resolvePendulumSummon(fieldState, pendulumIds);
+            if (next === fieldState) { toast.error('Não há zonas livres suficientes. Nenhuma carta foi movida.'); return; }
+            setFieldState(next); setPendulumOpen(false); clearSmartClick();
+          }}>Invocar selecionados</Button>
+        </DialogContent>
+      </Dialog>
       {/* Zone Viewer Modal */}
       <ZoneViewerModal
         open={viewerModal.open}
@@ -1772,6 +1812,15 @@ export const DuelDeckViewer = ({
             setSmartSelection({ card, source: 'extraDeck', materialIds: selectedMaterialIds });
             setViewerModal({ open: false, zone: null });
             toast.success('Agora clique na Zona de Monstro de destino.');
+            return;
+          }
+          if (viewerModal.zone === 'extraDeck') {
+            setSmartSelection({ card, source: 'extraDeck', materialIds: [] });
+            setViewerModal({ open: false, zone: null });
+            return;
+          }
+          if (viewerModal.zone === 'graveyard' || viewerModal.zone === 'banished') {
+            setCardContextMenu({ card, source: 'pile', zone: viewerModal.zone, index: idx, x: window.innerWidth / 2 - 110, y: window.innerHeight / 2 - 150 });
             return;
           }
           handleZoneViewerAction('toHand', card, idx);

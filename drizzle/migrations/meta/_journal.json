@@ -64,6 +64,27 @@
       "when": 1797145497112,
       "tag": "0008_duelverse_2_tournament_profile_records",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797145895094,
+      "tag": "0009_private_duel_password_fk_deferred",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797146365458,
+      "tag": "0010_actionable_tournament_round_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797146480155,
+      "tag": "0011_tournament_server_formats",
+      "breakpoints": true
     }
   ]
 }

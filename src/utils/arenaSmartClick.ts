@@ -30,7 +30,7 @@ export const canUseZoneForCard = (card: GameCard, zone: FieldZoneType): boolean 
   if (zone === "fieldSpell") return isSpell(card) && isFieldSpell(card);
   if ((MONSTER_ZONES as readonly string[]).includes(zone)) return isMonster(card);
   if ((EXTRA_MONSTER_ZONES as readonly string[]).includes(zone)) return isMonster(card) && isExtraDeckCard(card);
-  if ((SPELL_TRAP_ZONES as readonly string[]).includes(zone)) return isSpell(card) || isTrap(card);
+  if ((SPELL_TRAP_ZONES as readonly string[]).includes(zone)) return isSpell(card) || isTrap(card) || (isPendulum(card) && ["spell1", "spell5"].includes(zone));
   return ["graveyard", "banished", "extraDeck", "deck", "sideDeck"].includes(zone);
 };
 
@@ -171,4 +171,16 @@ export const toPublicCard = (card: GameCard, cardBackUrl: string): GameCard => {
     attachedCards: card.attachedCards?.map((material) => toPublicCard(material, cardBackUrl)),
     card_images: [{ id: 0, image_url: cardBackUrl, image_url_small: cardBackUrl, image_url_cropped: cardBackUrl }],
   };
+};
+
+/** Manual simultaneous summon: validates every selection and free zone before moving any card. */
+export const resolvePendulumSummon = (current: FieldState, instanceIds: string[]): FieldState => {
+  const ids = [...new Set(instanceIds)];
+  const cards = ids.map(id => current.hand.find(c => c.instanceId === id && isMonster(c))
+    ?? current.extraDeck.find(c => c.instanceId === id && isPendulum(c) && c.isFaceDown === false));
+  const zones = MONSTER_ZONES.filter(zone => !current[zone]);
+  if (!ids.length || cards.some(c => !c) || zones.length < cards.length) return current;
+  const next = { ...current, hand: current.hand.filter(c => !ids.includes(c.instanceId)), extraDeck: current.extraDeck.filter(c => !ids.includes(c.instanceId)) };
+  cards.forEach((c, index) => { next[zones[index]] = { ...c!, isFaceDown: false, position: "attack" }; });
+  return next;
 };

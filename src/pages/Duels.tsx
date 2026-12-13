@@ -262,7 +262,7 @@ const Duels = () => {
       toast({
         title: t('duels.roomCreated'),
         description: isPrivate
-          ? `Sala privada criada. Senha: ${roomPassword.trim()}`
+          ? "Sala privada criada. Compartilhe a senha somente com seus convidados."
           : t('duels.roomCreatedDesc'),
       });
 

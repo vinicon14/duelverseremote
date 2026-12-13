@@ -39,6 +39,7 @@ export default function Admin() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [tab, setTab] = useState("metrics");
+  const [mainTab, setMainTab] = useState("statistics");
   const [query, setQuery] = useState("");
 
   const groups = [
@@ -64,7 +65,6 @@ export default function Admin() {
       items: [
         { value: "users", label: t("admin.tabs.users") },
         { value: "duels", label: t("admin.tabs.duels") },
-        { value: "tournaments", label: t("admin.tabs.tournaments") },
         { value: "party", label: "Partys" },
         { value: "judges", label: t("admin.tabs.judges") },
         { value: "verifications", label: "Verificações" },
@@ -119,7 +119,17 @@ export default function Admin() {
           </p>
         </div>
 
-        <Tabs value={tab} onValueChange={setTab} className="w-full">
+        <Tabs value={mainTab} onValueChange={setMainTab} className="w-full">
+          <TabsList className="grid h-auto w-full grid-cols-2">
+            <TabsTrigger value="statistics">Estatísticas e inteligência</TabsTrigger>
+            <TabsTrigger value="events">Torneios verificados</TabsTrigger>
+          </TabsList>
+          <TabsContent value="events" className="mt-6"><AdminTournaments /></TabsContent>
+          <TabsContent value="statistics" className="mt-6 space-y-6">
+            <AdminDuelverseOverview />
+            <details className="rounded-lg border border-border p-4">
+              <summary className="cursor-pointer font-medium">Ferramentas administrativas e auditoria</summary>
+        <Tabs value={tab} onValueChange={setTab} className="mt-4 w-full">
           <div className="space-y-3">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -153,7 +163,6 @@ export default function Admin() {
           
           
           <TabsContent value="metrics" className="mt-6 space-y-6">
-            <AdminDuelverseOverview />
             <AdminMetrics />
             <AdminCountries />
           </TabsContent>
@@ -195,9 +204,6 @@ export default function Admin() {
             <AdminDuels />
           </TabsContent>
           
-          <TabsContent value="tournaments" className="mt-6">
-            <AdminTournaments />
-          </TabsContent>
           
           <TabsContent value="duelcoins" className="mt-6">
             <AdminDuelCoins />
@@ -225,6 +231,9 @@ export default function Admin() {
 
           <TabsContent value="settings" className="mt-6">
             <AdminSettings />
+          </TabsContent>
+        </Tabs>
+            </details>
           </TabsContent>
         </Tabs>
       </main>

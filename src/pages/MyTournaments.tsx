@@ -68,10 +68,12 @@ const MyTournaments = () => {
   const fetchMyTournaments = async (userId: string) => {
     setLoading(true);
     try {
+      const { data: organized } = await supabase.from('tournaments').select('*').eq('created_by', userId);
+      const combine = (items: MyTournament[]) => [...new Map([...items, ...(organized || []) as MyTournament[]].map(item => [item.id, item])).values()];
       const { data, error } = await (supabase as any).rpc('get_my_tournaments');
 
       if (!error && data) {
-        const tournaments = data as unknown as MyTournament[];
+        const tournaments = combine(data as unknown as MyTournament[]);
         setMyTournaments(tournaments);
         setUpcomingTournaments(tournaments.filter(t => t.status === 'upcoming'));
         setActiveTournaments(tournaments.filter(t => t.status === 'active'));
@@ -91,9 +93,9 @@ const MyTournaments = () => {
       if (directError) throw directError;
 
       if (directData) {
-        const tournaments = directData
+        const tournaments = combine(directData
           .map((d: any) => d.tournaments)
-          .filter(Boolean) as MyTournament[];
+          .filter(Boolean) as MyTournament[]);
 
         setMyTournaments(tournaments);
         setUpcomingTournaments(tournaments.filter(t => t.status === 'upcoming'));
@@ -280,7 +282,7 @@ const MyTournaments = () => {
             className="w-full"
             onClick={() => navigate(`/tournaments/${tournament.id}`)}
           >
-            {t('myTournaments.viewDetails')}
+            {tournament.created_by === userId ? 'Gerenciar meu torneio' : t('myTournaments.viewDetails')}
           </Button>
         </CardContent>
       </Card>

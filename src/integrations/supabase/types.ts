@@ -2758,6 +2758,7 @@ export type Database = {
           prize_pool: number
           requires_decklist: boolean
           rules: string | null
+          server_format: string
           start_date: string
           status: string
           tcg_type: string
@@ -2787,6 +2788,7 @@ export type Database = {
           prize_pool?: number
           requires_decklist?: boolean
           rules?: string | null
+          server_format?: string
           start_date: string
           status?: string
           tcg_type?: string
@@ -2815,6 +2817,7 @@ export type Database = {
           prize_pool?: number
           requires_decklist?: boolean
           rules?: string | null
+          server_format?: string
           start_date?: string
           status?: string
           tcg_type?: string
@@ -3257,6 +3260,22 @@ export type Database = {
           p_start_date: string
           p_tcg_type?: string
           p_tournament_type?: string
+        }
+        Returns: Json
+      }
+      create_normal_tournament_for_server: {
+        Args: {
+          p_description: string
+          p_end_date: string
+          p_entry_fee: number
+          p_max_participants: number
+          p_name: string
+          p_prize_pool: number
+          p_requires_decklist: boolean
+          p_server_format: string
+          p_start_date: string
+          p_tcg_type: string
+          p_tournament_type: string
         }
         Returns: Json
       }

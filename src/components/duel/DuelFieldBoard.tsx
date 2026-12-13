@@ -137,6 +137,7 @@ const ZoneSlot = ({
   return (
     <div
       data-field-zone={zone}
+      data-testid={`arena-zone-${zone}`}
       className={cn(
         "relative border-2 border-dashed border-muted-foreground/30 rounded-md flex items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all",
         mobileCompact
@@ -257,6 +258,7 @@ const PileZone = ({
   return (
     <div
       data-field-zone={zone}
+      data-testid={`arena-zone-${zone}`}
       className={cn(
         "relative border-2 border-dashed border-muted-foreground/30 rounded-md flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all",
         mobileCompact
