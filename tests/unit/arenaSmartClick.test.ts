@@ -105,7 +105,68 @@ describe("Smart Click e conservação de cartas", () => {
     expect(result.extraDeck).toHaveLength(0);
   });
 
-  it("envia matérias de Fusão ao cemitério e força Link em ataque", () => {
+  it.each(["Fusion Monster", "Synchro Monster", "XYZ Monster", "Link Monster"])(
+    "invoca %s sem sacrificar nenhum monstro",
+    (type) => {
+      const extra = card("Invocação livre", type);
+      const original = state({ extraDeck: [extra] });
+      const result = resolveExtraSummon(original, extra.instanceId, "extraMonster1", [], "defense");
+
+      expect(result).not.toBe(original);
+      expect(result.extraMonster1?.instanceId).toBe(extra.instanceId);
+      expect(result.extraMonster1?.position).toBe(type === "Link Monster" ? "attack" : "defense");
+      expect(result.extraDeck).toHaveLength(0);
+      expect(result.graveyard).toHaveLength(0);
+    },
+  );
+
+  it("permite sacrificar cinco monstros numa invocação do Extra Deck", () => {
+    const materials = Array.from({ length: 5 }, (_, index) => card(`Matéria ${index + 1}`));
+    const fusion = card("Fusão", "Fusion Monster");
+    const original = state({
+      monster1: materials[0],
+      monster2: materials[1],
+      monster3: materials[2],
+      monster4: materials[3],
+      monster5: materials[4],
+      extraDeck: [fusion],
+    });
+    const result = resolveExtraSummon(
+      original,
+      fusion.instanceId,
+      "monster1",
+      materials.map((item) => item.instanceId),
+      "attack",
+    );
+
+    expect(result.monster1?.instanceId).toBe(fusion.instanceId);
+    expect(result.graveyard.map((item) => item.instanceId)).toEqual(materials.map((item) => item.instanceId));
+    expect(result.extraDeck).toHaveLength(0);
+  });
+
+  it("não move cartas quando mais de cinco monstros são enviados como matéria", () => {
+    const materials = Array.from({ length: 6 }, (_, index) => card(`Matéria ${index + 1}`));
+    const link = card("Link", "Link Monster");
+    const original = state({
+      monster1: materials[0],
+      monster2: materials[1],
+      monster3: materials[2],
+      monster4: materials[3],
+      monster5: materials[4],
+      extraMonster1: materials[5],
+      extraDeck: [link],
+    });
+
+    expect(resolveExtraSummon(
+      original,
+      link.instanceId,
+      "extraMonster2",
+      materials.map((item) => item.instanceId),
+      "attack",
+    )).toBe(original);
+  });
+
+  it("aceita uma única matéria de Fusão e força Link em ataque", () => {
     const material = card("Material");
     const link = card("Link", "Link Monster");
     const result = resolveExtraSummon(
@@ -118,6 +179,16 @@ describe("Smart Click e conservação de cartas", () => {
     expect(result.monster1?.instanceId).toBe(link.instanceId);
     expect(result.monster1?.position).toBe("attack");
     expect(result.graveyard.map((item) => item.instanceId)).toContain(material.instanceId);
+  });
+
+  it("não aceita magias ou armadilhas como sacrifício", () => {
+    const spell = card("Magia", "Normal Spell");
+    const fusion = card("Fusão", "Fusion Monster");
+    const original = state({ spell1: spell, extraDeck: [fusion] });
+
+    expect(resolveExtraSummon(original, fusion.instanceId, "monster1", [spell.instanceId], "attack")).toBe(original);
+    expect(original.spell1).toBe(spell);
+    expect(original.extraDeck).toEqual([fusion]);
   });
 
   it("oferece apenas zonas compatíveis com o tipo da carta", () => {

@@ -42,6 +42,7 @@ import { useDraggable } from '@/hooks/useDraggable';
 import { toast } from 'sonner';
 import {
   canUseZoneForCard,
+  MAX_EXTRA_SUMMON_MATERIALS,
   moveFieldCard,
   movePileCard,
   resolveExtraSummon,
@@ -769,7 +770,13 @@ export const DuelDeckViewer = ({
       return;
     }
     if (selectedMaterialIds.length > 0 && isMonsterCard(card.type)) {
-      setSelectedMaterialIds(ids => ids.includes(card.instanceId) ? ids.filter(id => id !== card.instanceId) : [...ids, card.instanceId]);
+      if (selectedMaterialIds.includes(card.instanceId)) {
+        setSelectedMaterialIds(ids => ids.filter(id => id !== card.instanceId));
+      } else if (selectedMaterialIds.length >= MAX_EXTRA_SUMMON_MATERIALS) {
+        toast.error(`Você pode sacrificar no máximo ${MAX_EXTRA_SUMMON_MATERIALS} monstros.`);
+      } else {
+        setSelectedMaterialIds(ids => [...ids, card.instanceId]);
+      }
       return;
     }
     setSmartSelection({ card, source: 'field', zone: zone as SingleFieldZone, materialIds: [] });
@@ -1437,10 +1444,12 @@ export const DuelDeckViewer = ({
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-primary/30 bg-primary/10 p-2">
                 <span className="text-xs">
                   {smartSelection?.source === 'extraDeck'
-                    ? `Invocar ${smartSelection.card.name}: clique na zona de destino`
+                    ? `Invocar ${smartSelection.card.name} ${smartSelection.materialIds.length === 0 ? 'sem sacrifícios' : `com ${smartSelection.materialIds.length} matéria${smartSelection.materialIds.length === 1 ? '' : 's'}`}: clique na zona de destino`
                     : selectedMaterialIds.length > 0
                       ? `${selectedMaterialIds.length} matérias selecionadas: abra o Extra Deck`
-                      : `${smartSelection?.card.name}: clique na zona de destino`}
+                      : smartSelection?.source === 'field' && isMonster(smartSelection.card)
+                        ? '1 monstro selecionado: escolha uma zona, outro monstro ou o Extra Deck'
+                        : `${smartSelection?.card.name}: clique na zona de destino`}
                 </span>
                 <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={clearSmartClick}>Cancelar</Button>
               </div>
@@ -1664,15 +1673,16 @@ export const DuelDeckViewer = ({
             : []
         }
         onCardClick={(card, idx) => {
-          if (viewerModal.zone === 'extraDeck' && selectedMaterialIds.length > 0) {
-            setSmartSelection({ card, source: 'extraDeck', materialIds: selectedMaterialIds });
-            setViewerModal({ open: false, zone: null });
-            toast.success('Agora clique na Zona de Monstro de destino.');
-            return;
-          }
           if (viewerModal.zone === 'extraDeck') {
-            setSmartSelection({ card, source: 'extraDeck', materialIds: [] });
+            const singleFieldMaterial = smartSelection?.source === 'field' && isMonster(smartSelection.card)
+              ? [smartSelection.card.instanceId]
+              : [];
+            const materialIds = selectedMaterialIds.length > 0 ? selectedMaterialIds : singleFieldMaterial;
+            setSmartSelection({ card, source: 'extraDeck', materialIds });
             setViewerModal({ open: false, zone: null });
+            toast.success(materialIds.length === 0
+              ? 'Invocação sem sacrifícios: agora clique na Zona de Monstro de destino.'
+              : `${materialIds.length} matéria${materialIds.length === 1 ? '' : 's'} selecionada${materialIds.length === 1 ? '' : 's'}: agora clique na Zona de Monstro de destino.`);
             return;
           }
           if (viewerModal.zone === 'graveyard' || viewerModal.zone === 'banished') {

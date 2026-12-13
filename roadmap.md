@@ -1,5 +1,9 @@
 # Roadmap
 
+## Invocação do Extra Deck — 13/12/2026
+- [x] Permitir invocação sem sacrifícios ou com um a cinco monstros, inclusive usando somente uma carta selecionada
+- [x] Testar zero, uma, cinco e seis matérias; fluxo completo validado em 1280x1800 e 567x677, com 204 testes passando
+
 ## Animações do simulador — 13/12/2026
 - [x] Animar chegada à mão, entrada no campo e revelação sem alterar movimentos ou rotação de defesa
 - [x] Validar efeitos e movimento reduzido em 1280x1800 e 590x677; defesa e movimentações preservadas, 191 testes passam

@@ -3,6 +3,8 @@ import type { FieldState, FieldZoneType, GameCard } from "@/components/duel/Duel
 export const MONSTER_ZONES = ["monster1", "monster2", "monster3", "monster4", "monster5"] as const;
 export const EXTRA_MONSTER_ZONES = ["extraMonster1", "extraMonster2"] as const;
 export const SPELL_TRAP_ZONES = ["spell1", "spell2", "spell3", "spell4", "spell5"] as const;
+export const MAX_EXTRA_SUMMON_MATERIALS = 5;
+const EXTRA_SUMMON_MATERIAL_ZONES = [...MONSTER_ZONES, ...EXTRA_MONSTER_ZONES] as const;
 export const SINGLE_FIELD_ZONES = [
   ...MONSTER_ZONES,
   ...EXTRA_MONSTER_ZONES,
@@ -129,8 +131,9 @@ export const reviveCardFromPile = (current: FieldState, source: PileZone, instan
 };
 
 /**
- * Resolves a manual Extra Deck summon atomically. Xyz materials attach; other materials
- * leave the field. A destination occupied by a selected material is valid.
+ * Resolves a manual Extra Deck summon atomically with zero to five field monsters.
+ * Xyz materials attach; other materials leave the field. A destination occupied by
+ * a selected material is valid.
  */
 export const resolveExtraSummon = (
   current: FieldState,
@@ -143,12 +146,14 @@ export const resolveExtraSummon = (
   if (!extraCard || !isMonster(extraCard) || !isExtraDeckCard(extraCard)) return current;
   if (!(MONSTER_ZONES as readonly string[]).includes(destination) && !(EXTRA_MONSTER_ZONES as readonly string[]).includes(destination)) return current;
 
-  const materialZones = SINGLE_FIELD_ZONES.filter((zone) => {
+  const uniqueMaterialIds = [...new Set(materialIds)];
+  if (uniqueMaterialIds.length > MAX_EXTRA_SUMMON_MATERIALS) return current;
+  const materialZones = EXTRA_SUMMON_MATERIAL_ZONES.filter((zone) => {
     const item = current[zone];
-    return item && materialIds.includes(item.instanceId);
+    return item && isMonster(item) && uniqueMaterialIds.includes(item.instanceId);
   });
-  if (materialZones.length !== new Set(materialIds).size || materialZones.length === 0) return current;
-  if (current[destination] && !materialZones.includes(destination)) return current;
+  if (materialZones.length !== uniqueMaterialIds.length) return current;
+  if (current[destination] && !materialZones.some((zone) => zone === destination)) return current;
 
   const materials = materialZones.map((zone) => current[zone] as GameCard);
   const next = { ...current } as FieldState;
