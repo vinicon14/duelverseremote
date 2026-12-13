@@ -23,6 +23,7 @@
     "loadingDots": "Cargando..."
   },
   "nav": {
+    "shop": "Shop",
     "home": "Inicio",
     "duels": "Duelos",
     "matchmaking": "Cola Rápida",

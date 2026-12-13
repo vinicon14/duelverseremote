@@ -1,16 +1,16 @@
 /**
  * DuelVerse - Barra inferior de navegação no celular
- * Quatro destinos principais confirmados para a navegação da versão 2.0.
+ * Cinco destinos principais confirmados para a navegação da versão 2.0.
  */
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Swords, Layers, Trophy, Users } from "lucide-react";
+import { Swords, Layers, Trophy, Users, ShoppingBag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 type Translate = (key: string, fallback?: string) => string;
 
 const HIDDEN_PREFIXES = [
-  "/duel/", "/duel-room", "/duelroom", "/join-duel", "/join/", "/party/", "/auth", "/comece", "/go-pro",
+  "/duel/", "/duel-room", "/duelroom", "/join-duel", "/join/", "/party/", "/auth", "/comece",
   "/phone-camera", "/phone-connect", "/arena", "/spectate",
 ];
 
@@ -19,9 +19,10 @@ const NAV_ITEMS = [
   { to: "/tournaments", icon: Trophy, key: "nav.tournaments", fallback: "Torneios" },
   { to: "/deck-builder", icon: Layers, key: "nav.deckShort", fallback: "Deckbuild" },
   { to: "/friends", icon: Users, key: "nav.friends", fallback: "Amigos" },
+  { to: "/go-pro", icon: ShoppingBag, key: "nav.shop", fallback: "Shop" },
 ] as const;
 
-/** Single source of truth for the four mobile destinations and their order. */
+/** Single source of truth for the five mobile destinations and their order. */
 export const createMobileNavItems = (t: Translate) =>
   NAV_ITEMS.map(({ to, icon, key, fallback }) => ({ to, icon, label: to === "/deck-builder" ? "Deckbuild" : t(key, fallback) }));
 
@@ -52,7 +53,7 @@ export function MobileBottomNav({ userId }: { userId?: string | null }) {
       aria-label={t("nav.mainMenu", "Menu principal")}
       className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {items.map(({ to, icon: Icon, label }) => {
           const active = pathname === to || pathname.startsWith(to + "/");
           return (

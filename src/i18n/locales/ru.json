@@ -23,6 +23,7 @@
     "loadingDots": "Loading..."
   },
   "nav": {
+    "shop": "Shop",
     "home": "Главная",
     "duels": "Дуэли",
     "matchmaking": "Подбор игроков",

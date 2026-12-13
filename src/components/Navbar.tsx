@@ -8,7 +8,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Swords, Trophy, User, LogOut, Menu, Users, Zap, Shield, Newspaper, Scale, Video, Layers, BarChart3, Crown, Music, VolumeX, PartyPopper, Flame } from "lucide-react";
+import { Swords, Trophy, User, LogOut, Menu, Users, Zap, Shield, Newspaper, Scale, Video, Layers, BarChart3, Crown, Music, VolumeX, PartyPopper, Flame, ShoppingBag } from "lucide-react";
 import { toggleBgm, getBgmMuted } from "@/components/BackgroundMusic";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -114,6 +114,7 @@ export const Navbar = () => {
     tournaments: Trophy,
     deck: Layers,
     friends: Users,
+    shop: ShoppingBag,
   };
   const itemIcons: Record<string, any> = {
     "/duels": Swords,

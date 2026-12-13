@@ -4,7 +4,7 @@
 - Edge functions must validate users with `auth.getUser(jwt)` passing the token explicitly; newer auth client builds ignore the global Authorization header and reject every user (this silently cut players off the TURN relay).
 - `get-ice-servers` merges every configured TURN provider (static, Cloudflare, Metered); keep more than one relay so a single quota/outage cannot break duel video.
 
-- Keep the four primary navigation destinations in `src/utils/navigation.ts`; expose secondary tools through contextual menus so existing URLs remain reachable.
+- Keep the primary navigation destinations in `src/utils/navigation.ts`; expose secondary tools through contextual menus so existing URLs remain reachable.
 - Keep manual arena state transitions in `src/utils/arenaSmartClick.ts` and redact face-down card identities before broadcasting; this prevents card loss and hidden-information leaks.
 - Render pile-card action menus inside the zone dialog; modal focus and pointer isolation otherwise blocks them. Resolve pile moves by live instance ID, never display index, to prevent stale actions from losing or duplicating cards.
 - Tournament registration and organizer permissions are checked in database functions; client-only checks cannot protect charges or event creation.

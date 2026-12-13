@@ -26,13 +26,14 @@ describe("rotas legadas", () => {
   });
 });
 
-describe("menu principal em quatro abas", () => {
-  it("usa Duelos, Torneios, Deckbuild e Amigos sem uma aba de loja", () => {
+describe("menu principal em cinco abas", () => {
+  it("usa Duelos, Torneios, Deckbuild, Amigos e Shop, nessa ordem", () => {
     expect(NAV_GROUPS.map((group) => group.id)).toEqual([
       "play",
       "tournaments",
       "deck",
       "friends",
+      "shop",
     ]);
     const destinations = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.to));
     expect(destinations).toContain("/party");
@@ -41,7 +42,14 @@ describe("menu principal em quatro abas", () => {
     expect(destinations).toContain("/friends");
     expect(destinations).toContain("/ranking");
     expect(destinations).toContain("/ranking?tab=battlepass");
+    expect(destinations).toContain("/go-pro");
     expect(destinations).not.toContain("/marketplace");
     expect(destinations).not.toContain("/store");
+  });
+
+  it("aponta a aba Shop para a página de planos PRO, ao lado de Amigos", () => {
+    const shop = NAV_GROUPS.find((group) => group.id === "shop");
+    expect(shop?.items.map((item) => item.to)).toEqual(["/go-pro"]);
+    expect(shop?.labelKey).toBe("nav.shop");
   });
 });

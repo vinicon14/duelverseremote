@@ -142,19 +142,24 @@ describe("resolveMatchInvite (/m/:inviteId)", () => {
 });
 
 describe("navegação principal no celular", () => {
-  it("mantém Duelos, Torneios, Deckbuild e Amigos como os quatro destinos principais", () => {
+  it("mantém Duelos, Torneios, Deckbuild, Amigos e Shop como os cinco destinos principais", () => {
     const items = createMobileNavItems((key) => key);
     expect(items.map((item) => item.to)).toEqual([
       "/duels",
       "/tournaments",
       "/deck-builder",
       "/friends",
+      "/go-pro",
     ]);
   });
 
   it("mostra a navegação no dashboard de quem está logado, não na landing pública", () => {
     expect(shouldShowMobileBottomNav("/", "user-1")).toBe(true);
     expect(shouldShowMobileBottomNav("/", null)).toBe(false);
+  });
+
+  it("mantém a barra visível na página Shop", () => {
+    expect(shouldShowMobileBottomNav("/go-pro", "user-1")).toBe(true);
   });
 
   it("esconde a barra em salas com controles próprios", () => {

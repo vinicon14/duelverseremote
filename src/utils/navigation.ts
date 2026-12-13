@@ -31,9 +31,9 @@ export const resolveLegacyRedirect = (pathname: string, search: string): string 
   return `${targetPath}${query ? `?${query}` : ""}`;
 };
 
-export type NavGroupId = "play" | "tournaments" | "deck" | "friends";
+export type NavGroupId = "play" | "tournaments" | "deck" | "friends" | "shop";
 
-/** Four user-approved tabs keep the core journey visible; secondary destinations stay grouped. */
+/** Five user-approved tabs keep the core journey visible; secondary destinations stay grouped. */
 export const NAV_GROUPS: { id: NavGroupId; labelKey: string; items: { to: string; labelKey: string; defaultValue?: string }[] }[] = [
   {
     id: "play",
@@ -70,6 +70,13 @@ export const NAV_GROUPS: { id: NavGroupId; labelKey: string; items: { to: string
       { to: "/ranking?tab=battlepass", labelKey: "nav.battlePass", defaultValue: "Battle Pass" },
       { to: "/gallery", labelKey: "nav.gallery" },
       { to: "/news", labelKey: "nav.news" },
+    ],
+  },
+  {
+    id: "shop",
+    labelKey: "nav.shop",
+    items: [
+      { to: "/go-pro", labelKey: "nav.shop", defaultValue: "Shop" },
     ],
   },
 ];

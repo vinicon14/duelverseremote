@@ -23,6 +23,7 @@
     "loadingDots": "Loading..."
   },
   "nav": {
+    "shop": "Shop",
     "home": "首页",
     "duels": "决斗",
     "matchmaking": "匹配",

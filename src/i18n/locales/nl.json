@@ -23,6 +23,7 @@
     "loadingDots": "Loading..."
   },
   "nav": {
+    "shop": "Shop",
     "home": "Home",
     "duels": "Duels",
     "matchmaking": "Matchmaking",
