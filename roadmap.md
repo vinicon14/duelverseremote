@@ -48,3 +48,8 @@
 - [ ] Validar chamadas e sincronização com duas contas em redes reais — depende de ambiente/dispositivos e relay externo
 - [ ] Reconciliação financeira em reais e gráfico por origem — depende de registros/atribuição de pagamentos, não converter DC arbitrariamente
 - [ ] Publicar apenas após validação integral — bloqueado pelos itens anteriores e pelos limites registrados no aceite
+
+## Campanha Google Ads multilíngue
+- [ ] Concluir o plano (países por idioma, pesquisa, tipo de campanha, textos) — aguardando respostas do usuário
+- [ ] Conectar a conta Google Ads ao projeto — aguardando o dono da conexão compartilhá-la com o proprietário do projeto
+- [ ] Instalar a medição de cadastro do Google Ads e criar as campanhas da primeira onda (pt-BR, en, es)
