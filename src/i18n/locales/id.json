@@ -994,6 +994,16 @@
     }
   },
   "wallet": {
+    "digitalItems": "Item Digital",
+    "notOwned": "Belum dimiliki",
+    "signInToEquip": "Masuk untuk memasang",
+    "equip": "Pasang",
+    "unequip": "Lepas",
+    "playmat": "Playmat",
+    "sleeve": "Sleeve",
+    "digitalItemsEmpty": "Belum ada item digital",
+    "digitalItemsEmptyDesc": "Playmat dan sleeve yang kamu miliki muncul di sini untuk dipasang di Arena Digital.",
+    "digitalItemsSignIn": "Masuk untuk melihat item digitalmu.",
     "title": "DuelCoins, item, dan pesanan Anda di satu tempat.",
     "description": "Pesanan",
     "orders": "Riwayat",

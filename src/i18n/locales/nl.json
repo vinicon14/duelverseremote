@@ -994,6 +994,16 @@
     }
   },
   "wallet": {
+    "digitalItems": "Digitale items",
+    "notOwned": "Niet bezeten",
+    "signInToEquip": "Log in om uit te rusten",
+    "equip": "Uitrusten",
+    "unequip": "Aftrekken",
+    "playmat": "Playmat",
+    "sleeve": "Sleeve",
+    "digitalItemsEmpty": "Nog geen digitale items",
+    "digitalItemsEmptyDesc": "Playmats en sleeves die je bezit verschijnen hier om uit te rusten in de Digitale Arena.",
+    "digitalItemsSignIn": "Log in om je digitale items te zien.",
     "title": "Je DuelCoins, items en bestellingen op één plek.",
     "description": "Bestellingen",
     "orders": "Geschiedenis",

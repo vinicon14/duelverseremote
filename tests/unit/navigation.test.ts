@@ -42,14 +42,14 @@ describe("menu principal em cinco abas", () => {
     expect(destinations).toContain("/friends");
     expect(destinations).toContain("/ranking");
     expect(destinations).toContain("/ranking?tab=battlepass");
-    expect(destinations).toContain("/go-pro");
+    expect(destinations).toContain("/wallet");
     expect(destinations).not.toContain("/marketplace");
     expect(destinations).not.toContain("/store");
   });
 
-  it("aponta a aba Shop para a página de planos PRO, ao lado de Amigos", () => {
+  it("aponta a aba Shop para a carteira, ao lado de Amigos", () => {
     const shop = NAV_GROUPS.find((group) => group.id === "shop");
-    expect(shop?.items.map((item) => item.to)).toEqual(["/go-pro"]);
+    expect(shop?.items.map((item) => item.to)).toEqual(["/wallet"]);
     expect(shop?.labelKey).toBe("nav.shop");
   });
 });

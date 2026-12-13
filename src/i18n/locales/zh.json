@@ -994,6 +994,16 @@
     }
   },
   "wallet": {
+    "digitalItems": "数字道具",
+    "notOwned": "未拥有",
+    "signInToEquip": "登录后可装备",
+    "equip": "装备",
+    "unequip": "卸下",
+    "playmat": "卡垫",
+    "sleeve": "卡套",
+    "digitalItemsEmpty": "暂无数字道具",
+    "digitalItemsEmptyDesc": "你拥有的卡垫和卡套会显示在这里，可在数字竞技场装备。",
+    "digitalItemsSignIn": "登录后可查看你的数字道具。",
     "title": "在一个地方管理您的 DuelCoins、物品和订单。",
     "description": "订单",
     "orders": "历史",

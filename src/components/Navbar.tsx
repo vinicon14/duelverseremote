@@ -126,6 +126,7 @@ export const Navbar = () => {
     "/deck-builder": Layers,
     "/profile-select": User,
     "/go-pro": Crown,
+    "/wallet": ShoppingBag,
     "/ranking": BarChart3,
     "/ranking?tab=battlepass": Flame,
     "/gallery": Video,

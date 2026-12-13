@@ -76,7 +76,7 @@ export const NAV_GROUPS: { id: NavGroupId; labelKey: string; items: { to: string
     id: "shop",
     labelKey: "nav.shop",
     items: [
-      { to: "/go-pro", labelKey: "nav.shop", defaultValue: "Shop" },
+      { to: "/wallet", labelKey: "nav.shop", defaultValue: "Shop" },
     ],
   },
 ];

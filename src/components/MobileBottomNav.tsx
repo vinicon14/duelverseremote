@@ -19,7 +19,7 @@ const NAV_ITEMS = [
   { to: "/tournaments", icon: Trophy, key: "nav.tournaments", fallback: "Torneios" },
   { to: "/deck-builder", icon: Layers, key: "nav.deckShort", fallback: "Deckbuild" },
   { to: "/friends", icon: Users, key: "nav.friends", fallback: "Amigos" },
-  { to: "/go-pro", icon: ShoppingBag, key: "nav.shop", fallback: "Shop" },
+  { to: "/wallet", icon: ShoppingBag, key: "nav.shop", fallback: "Shop" },
 ] as const;
 
 /** Single source of truth for the five mobile destinations and their order. */

@@ -994,6 +994,16 @@
     }
   },
   "wallet": {
+    "digitalItems": "デジタルアイテム",
+    "notOwned": "未所有",
+    "signInToEquip": "装備するにはログイン",
+    "equip": "装備",
+    "unequip": "解除",
+    "playmat": "プレイマット",
+    "sleeve": "スリーブ",
+    "digitalItemsEmpty": "デジタルアイテムはありません",
+    "digitalItemsEmptyDesc": "所有するプレイマットとスリーブがここに表示され、デジタルアリーナで装備できます。",
+    "digitalItemsSignIn": "デジタルアイテムを見るにはログインしてください。",
     "title": "DuelCoins、アイテム、注文を一か所で管理。",
     "description": "注文",
     "orders": "履歴",

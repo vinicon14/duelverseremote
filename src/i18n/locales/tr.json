@@ -994,6 +994,16 @@
     }
   },
   "wallet": {
+    "digitalItems": "Dijital Ürünler",
+    "notOwned": "Sahip değilsiniz",
+    "signInToEquip": "Kuşanmak için giriş yapın",
+    "equip": "Kuşan",
+    "unequip": "Çıkar",
+    "playmat": "Playmat",
+    "sleeve": "Sleeve",
+    "digitalItemsEmpty": "Henüz dijital ürün yok",
+    "digitalItemsEmptyDesc": "Sahip olduğunuz playmat ve sleeve'ler Dijital Arena'da kuşanmak için burada görünür.",
+    "digitalItemsSignIn": "Dijital ürünlerinizi görmek için giriş yapın.",
     "title": "DuelCoins, eşyalar ve siparişlerin tek yerde.",
     "description": "Siparişler",
     "orders": "Geçmiş",

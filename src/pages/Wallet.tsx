@@ -4,7 +4,7 @@
  * As páginas antigas continuam funcionando como redirecionamentos para esta tela.
  */
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Coins, Package, ShoppingBag, History, PlusCircle } from "lucide-react";
+import { Coins, Package, ShoppingBag, History, PlusCircle, Sparkles } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,19 +16,27 @@ import BuyDuelCoins from "./BuyDuelCoins";
 import MyItems from "./MyItems";
 import MyOrders from "./MyOrders";
 import TransferHistory from "./TransferHistory";
+import DigitalItems from "./DigitalItems";
 
 export const WALLET_TABS = [
   { value: "duelcoins", labelKey: "nav.duelcoins", fallback: "DuelCoins", icon: Coins, Component: DuelCoins },
   { value: "buy", labelKey: "buyCoins.title", fallback: "Comprar", icon: PlusCircle, Component: BuyDuelCoins },
   { value: "items", labelKey: "nav.myItems", fallback: "Meus itens", icon: ShoppingBag, Component: MyItems },
   { value: "orders", labelKey: "wallet.orders", fallback: "Pedidos", icon: Package, Component: MyOrders },
+  { value: "digital", labelKey: "wallet.digitalItems", fallback: "Itens Digitais", icon: Sparkles, Component: DigitalItems },
+] as const;
+
+/** Abas que saíram da lista visível, mas continuam acessíveis por URL para não quebrar links antigos. */
+export const LEGACY_WALLET_TABS = [
   { value: "history", labelKey: "wallet.history", fallback: "Histórico", icon: History, Component: TransferHistory },
 ] as const;
 
-export type WalletTabValue = (typeof WALLET_TABS)[number]["value"];
+export const ALL_WALLET_TABS = [...WALLET_TABS, ...LEGACY_WALLET_TABS] as const;
+
+export type WalletTabValue = (typeof ALL_WALLET_TABS)[number]["value"];
 
 export function isWalletTab(value: string | null): value is WalletTabValue {
-  return !!value && WALLET_TABS.some((tab) => tab.value === value);
+  return !!value && ALL_WALLET_TABS.some((tab) => tab.value === value);
 }
 
 export default function Wallet() {
@@ -87,7 +95,7 @@ export default function Wallet() {
               </TabsTrigger>
             ))}
           </TabsList>
-          {WALLET_TABS.map(({ value, Component }) => (
+          {ALL_WALLET_TABS.map(({ value, Component }) => (
             <TabsContent key={value} value={value}>
               <Component embedded />
             </TabsContent>

@@ -994,6 +994,16 @@
     }
   },
   "wallet": {
+    "digitalItems": "디지털 아이템",
+    "notOwned": "미보유",
+    "signInToEquip": "장착하려면 로그인",
+    "equip": "장착",
+    "unequip": "해제",
+    "playmat": "플레이 매트",
+    "sleeve": "슬리브",
+    "digitalItemsEmpty": "디지털 아이템이 없습니다",
+    "digitalItemsEmptyDesc": "보유한 플레이 매트와 슬리브가 여기에 표시되어 디지털 아레나에 장착할 수 있습니다.",
+    "digitalItemsSignIn": "디지털 아이템을 보려면 로그인하세요.",
     "title": "DuelCoins, 아이템, 주문을 한곳에서 관리하세요.",
     "description": "주문",
     "orders": "내역",

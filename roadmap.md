@@ -55,3 +55,4 @@
 - [ ] Escrever os textos dos anúncios em pt-BR, inglês e espanhol para aprovação
 - [ ] Conectar a conta Google Ads ao projeto — aguardando o dono da conexão compartilhá-la com o proprietário do projeto
 - [ ] Instalar a medição de cadastro do Google Ads e criar as campanhas na ordem Brasil → EUA → demais países
+- [x] Aba Shop leva à carteira; seção "Semanais" vira "Itens Digitais" (Digital Items) com o catálogo completo

@@ -149,7 +149,7 @@ describe("navegação principal no celular", () => {
       "/tournaments",
       "/deck-builder",
       "/friends",
-      "/go-pro",
+      "/wallet",
     ]);
   });
 
@@ -159,7 +159,7 @@ describe("navegação principal no celular", () => {
   });
 
   it("mantém a barra visível na página Shop", () => {
-    expect(shouldShowMobileBottomNav("/go-pro", "user-1")).toBe(true);
+    expect(shouldShowMobileBottomNav("/wallet", "user-1")).toBe(true);
   });
 
   it("esconde a barra em salas com controles próprios", () => {

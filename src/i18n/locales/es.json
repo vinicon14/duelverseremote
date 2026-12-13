@@ -994,6 +994,16 @@
     }
   },
   "wallet": {
+    "digitalItems": "Artículos Digitales",
+    "notOwned": "No lo tienes",
+    "signInToEquip": "Inicia sesión para equipar",
+    "equip": "Equipar",
+    "unequip": "Desequipar",
+    "playmat": "Playmat",
+    "sleeve": "Sleeve",
+    "digitalItemsEmpty": "Aún no tienes artículos digitales",
+    "digitalItemsEmptyDesc": "Los playmats y sleeves que tienes aparecen aquí para equipar en la Arena Digital.",
+    "digitalItemsSignIn": "Inicia sesión para ver tus artículos digitales.",
     "title": "Tus DuelCoins, objetos y pedidos en un solo lugar.",
     "description": "Pedidos",
     "orders": "Historial",
