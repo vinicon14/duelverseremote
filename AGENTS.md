@@ -17,3 +17,4 @@
 - Route-entry animations must use opacity only, never transform keyframes; animated transforms make fixed headers and full-screen panels relative to the page instead of the viewport.
 - Keep dashboards document-scrollable and shared dialogs height-bounded with overflow scrolling; fixed mobile editors, chat and video feeds must reserve the bottom navigation footprint.
 - Keep Pro upsells and the mobile PC shortcut in document flow, and reserve desktop edge-navigation gutters; secondary actions must not cover primary content.
+- Keep simulator animations card-scoped and keyed by instance identity; field-entry effects must not override defense rotation, and reduced-motion preferences disable them.

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Animações do simulador — 13/12/2026
+- [x] Animar chegada à mão, entrada no campo e revelação sem alterar movimentos ou rotação de defesa
+- [x] Validar efeitos e movimento reduzido em 1280x1800 e 590x677; defesa e movimentações preservadas, 191 testes passam
+
 ## SEO aprovado — 13/12/2026
 - [x] Corrigir metadados, endereços canônicos e versões por idioma
 - [x] Corrigir mapa do site sem páginas inexistentes nem datas artificiais — 27 URLs

@@ -155,8 +155,9 @@ const ZoneSlot = ({
     >
       {hasCard ? (
         <div 
+          key={card.instanceId}
           className={cn(
-            "relative w-full h-full",
+            "relative w-full h-full arena-card-field-enter transition-transform duration-300 motion-reduce:transition-none",
             isDefensePos(card?.position) && isHorizontal && "rotate-90"
           )}
           style={{
@@ -208,10 +209,11 @@ const ZoneSlot = ({
           )}
           
           <img
+            key={`${card.instanceId}-${card.isFaceDown ? 'down' : 'up'}`}
             src={card.isFaceDown ? (sleeveUrl || CARD_BACK_URL) : card.card_images?.[0]?.image_url_small}
             alt={card.isFaceDown ? 'Face-down card' : card.name}
             className={cn(
-              "w-full h-full object-cover rounded-md shadow-sm hover:shadow-lg transition-all hover:scale-105 cursor-pointer"
+              "arena-card-reveal w-full h-full object-cover rounded-md shadow-sm hover:shadow-lg transition-all hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100 cursor-pointer"
             )}
             style={{
               transformOrigin: 'center center'

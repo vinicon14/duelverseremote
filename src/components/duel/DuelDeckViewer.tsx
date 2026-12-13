@@ -1299,9 +1299,11 @@ export const DuelDeckViewer = ({
             ) : fieldState.hand.map((card) => (
               <button
                 key={card.instanceId}
+                data-testid="arena-hand-card"
                 type="button"
                 className={cn(
-                  "relative h-full min-w-0 touch-none rounded-sm focus:outline-none focus:ring-2 focus:ring-primary",
+                  "arena-card-hand-enter relative h-full min-w-0 touch-none rounded-sm focus:outline-none focus:ring-2 focus:ring-primary",
+                  smartSelection?.card.instanceId === card.instanceId && "ring-2 ring-primary",
                   mobileDrag?.card.instanceId === card.instanceId && "opacity-40"
                 )}
                 draggable={false}
@@ -1566,7 +1568,7 @@ export const DuelDeckViewer = ({
                           key={card.instanceId}
                           data-testid="arena-hand-card"
                           className={cn(
-                            "relative group cursor-pointer rounded-sm",
+                            "arena-card-hand-enter relative group cursor-pointer rounded-sm",
                             smartSelection?.card.instanceId === card.instanceId && "ring-2 ring-primary"
                           )}
                           draggable={false}
@@ -1582,7 +1584,7 @@ export const DuelDeckViewer = ({
                           <img
                             src={card.card_images?.[0]?.image_url_small}
                             alt={card.name}
-                            className="h-16 sm:h-20 w-auto rounded-sm shadow-sm hover:shadow-lg transition-all hover:scale-105"
+                            className="h-16 sm:h-20 w-auto rounded-sm shadow-sm hover:shadow-lg transition-all hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100"
                             title={card.name}
                           />
                         </div>
