@@ -51,7 +51,7 @@
 
 ## Campanha Google Ads multilíngue
 - [x] Plano, pesquisa, tipo (Performance Max), logo e 6 imagens sem texto
-- [ ] Receber os vídeos do usuário — aguardando envio
+- [ ] Produzir e validar seis vídeos de 15 segundos — sequência aprovada em pt-BR, inglês e espanhol, horizontal e vertical, sem áudio; produção iniciada
 - [ ] Escrever os textos dos anúncios em pt-BR, inglês e espanhol para aprovação
 - [ ] Conectar a conta Google Ads ao projeto — aguardando o dono da conexão compartilhá-la com o proprietário do projeto
 - [ ] Instalar a medição de cadastro do Google Ads e criar as campanhas na ordem Brasil → EUA → demais países
