@@ -3136,6 +3136,15 @@ export type Database = {
           success: boolean
         }[]
       }
+      apply_tournament_profile_outcome: {
+        Args: {
+          p_result: string
+          p_sign: number
+          p_tcg_type: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       award_xp: {
         Args: { _amount: number; _reason?: string; _tcg_type: string }
         Returns: Json

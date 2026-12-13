@@ -47,6 +47,7 @@ const Duels = () => {
   const [isRanked, setIsRanked] = useState(true);
   const [serverFormat, setServerFormat] = useState<'master_duel' | 'tcg_ocg'>('tcg_ocg');
   const [duelMode, setDuelMode] = useState<'webcam' | 'digital'>('webcam');
+  const [serverFilter, setServerFilter] = useState<'all' | 'master_duel' | 'tcg_ocg'>('all');
   const [maxPlayers, setMaxPlayers] = useState(2);
   const [durationMinutes, setDurationMinutes] = useState(50);
   const [isPrivate, setIsPrivate] = useState(false);
@@ -131,7 +132,7 @@ const Duels = () => {
       if (expiryTimer) clearInterval(expiryTimer);
       if (channel) supabase.removeChannel(channel);
     };
-  }, [activeTcg]);
+  }, [activeTcg, serverFilter]);
 
 
   const checkAuth = async () => {
@@ -148,7 +149,7 @@ const Duels = () => {
 
   const fetchDuels = async () => {
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from('live_duels')
         .select(`
           *,
@@ -158,6 +159,8 @@ const Duels = () => {
         .eq('tcg_type', activeTcg)
         .in('status', ['waiting', 'in_progress'])
         .order('created_at', { ascending: false });
+      if (serverFilter !== 'all') query = query.eq('server_format', serverFilter);
+      const { data, error } = await query;
 
       if (error) throw error;
       setDuels(data || []);
@@ -765,6 +768,13 @@ const Duels = () => {
                 />
               </div>
             )}
+
+            <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-1" aria-label="Filtrar por servidor">
+              <span className="shrink-0 text-xs text-muted-foreground">Servidor:</span>
+              {([['all', 'Todos'], ['master_duel', 'Master Duel'], ['tcg_ocg', 'TCG/OCG']] as const).map(([value, label]) => (
+                <Button key={value} type="button" size="sm" variant={serverFilter === value ? 'default' : 'outline'} onClick={() => setServerFilter(value)}>{label}</Button>
+              ))}
+            </div>
 
             {(() => {
               const filteredDuels = searchQuery.trim()

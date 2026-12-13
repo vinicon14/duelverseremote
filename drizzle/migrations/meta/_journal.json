@@ -50,6 +50,20 @@
       "when": 1797145358335,
       "tag": "0006_duelverse_2_admin_overview",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797145458996,
+      "tag": "0007_duelverse_2_pro_status_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797145497112,
+      "tag": "0008_duelverse_2_tournament_profile_records",
+      "breakpoints": true
     }
   ]
 }

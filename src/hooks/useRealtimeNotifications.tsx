@@ -8,6 +8,7 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useBrowserNotifications } from "./useBrowserNotifications";
+import { isActionableNotification } from "@/utils/notifications";
 
 interface NotificationData {
   id: string;
@@ -56,6 +57,7 @@ export const useRealtimeNotifications = (userId: string | undefined) => {
         },
         (payload) => {
           const notification = payload.new as NotificationData;
+          if (!isActionableNotification(notification.type)) return;
           console.log('🔔 New notification received:', notification);
 
           showNotification(notification.title, {

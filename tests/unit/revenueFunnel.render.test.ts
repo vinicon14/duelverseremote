@@ -16,6 +16,7 @@ const db = vi.hoisted(() => ({
   rpc: (() => Promise.resolve({ data: null, error: null })) as (name: string, args: unknown) => Promise<{ data: unknown; error: unknown }>,
   invoke: (() => Promise.resolve({ data: null, error: null })) as (name: string, opts: unknown) => Promise<{ data: unknown; error: unknown }>,
   rpcCalls: [] as string[],
+  rpcArgs: [] as unknown[],
 }));
 
 vi.mock('@/integrations/supabase/client', () => {
@@ -48,7 +49,7 @@ vi.mock('@/integrations/supabase/client', () => {
         signOut: () => Promise.resolve({}),
       },
       from,
-      rpc: (name: string, args: unknown) => { db.rpcCalls.push(name); return db.rpc(name, args); },
+      rpc: (name: string, args: unknown) => { db.rpcCalls.push(name); db.rpcArgs.push(args); return db.rpc(name, args); },
       functions: { invoke: (name: string, opts: unknown) => db.invoke(name, opts) },
     },
   };
@@ -64,6 +65,7 @@ vi.mock('@/hooks/use-toast', () => ({
 }));
 vi.mock('@/hooks/useBanCheck', () => ({ useBanCheck: () => {} }));
 vi.mock('@/hooks/useAccountType', () => ({ useAccountType: () => ({ isPro: false, loading: false }) }));
+vi.mock('@/contexts/TcgContext', () => ({ useTcg: () => ({ activeTcg: 'yugioh' }) }));
 vi.mock('@/components/Navbar', () => ({ Navbar: () => null }));
 vi.mock('@/components/DuelCoinsBalance', () => ({ DuelCoinsBalance: () => null }));
 
@@ -107,6 +109,7 @@ beforeEach(() => {
   db.session = { user: { id: 'u1' } };
   db.tables = {};
   db.rpcCalls = [];
+  db.rpcArgs = [];
   toastSpy.calls = [];
   db.rpc = () => Promise.resolve({ data: { success: true }, error: null });
   db.invoke = () => Promise.resolve({ data: null, error: null });
@@ -345,6 +348,7 @@ describe('torneios', () => {
     await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
     await flush();
     expect(db.rpcCalls).toEqual(['create_normal_tournament']);
+    expect(db.rpcArgs[0]).toMatchObject({ p_tcg_type: 'yugioh' });
     expect(events('tournament_create')).toEqual([]);
 
     db.rpc = () => Promise.resolve({ data: { success: true }, error: null });

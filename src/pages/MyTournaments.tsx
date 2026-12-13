@@ -14,7 +14,9 @@ import { Navbar } from "@/components/Navbar";
 import { supabase } from "@/integrations/supabase/client";
 import { getDefaultLifePoints } from "@/utils/tcgRules";
 import { useToast } from "@/hooks/use-toast";
-import { Trophy, Clock, Swords, Loader2 } from "lucide-react";
+import { Trophy, Clock, Swords, Loader2, Plus, Settings, Crown } from "lucide-react";
+import { useAccountType } from "@/hooks/useAccountType";
+import { useAdmin } from "@/hooks/useAdmin";
 
 interface MyTournament {
   id: string;
@@ -38,6 +40,9 @@ const MyTournaments = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { isPro } = useAccountType();
+  const { isAdmin } = useAdmin();
+  const canOrganize = isPro || isAdmin;
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [myTournaments, setMyTournaments] = useState<MyTournament[]>([]);
@@ -301,12 +306,27 @@ const MyTournaments = () => {
       <main className="container mx-auto px-4 pt-20 sm:pt-24 pb-12">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gradient-mystic mb-2">
-            {t('myTournaments.title')}
+            {canOrganize ? t('myTournaments.title') : 'Minhas inscrições'}
           </h1>
           <p className="text-muted-foreground">
             {t('myTournaments.subtitle')}
           </p>
         </div>
+
+        {canOrganize && (
+          <Card className="mb-6 border-primary/30 bg-primary/5">
+            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="flex items-center gap-2 font-semibold"><Crown className="h-4 w-4 text-secondary" />Organização de eventos</h2>
+                <p className="text-sm text-muted-foreground">Crie campeonatos, acompanhe inscritos e gerencie rodadas.</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => navigate('/tournament-manager')}><Settings className="mr-2 h-4 w-4" />Gerenciar</Button>
+                <Button onClick={() => navigate('/create-tournament')}><Plus className="mr-2 h-4 w-4" />Criar torneio</Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <Tabs defaultValue="active" className="space-y-6">
           <TabsList className="grid w-full max-w-md grid-cols-3">

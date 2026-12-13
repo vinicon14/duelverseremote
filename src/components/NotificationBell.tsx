@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format } from "date-fns";
+import { ACTIONABLE_NOTIFICATION_TYPES, isActionableNotification, safeNotificationUrl } from "@/utils/notifications";
 
 interface DBNotification {
   id: string;
@@ -47,6 +48,7 @@ export const NotificationBell = ({ userId }: { userId: string }) => {
         },
         (payload) => {
           const newNotif = payload.new as DBNotification;
+          if (!isActionableNotification(newNotif.type)) return;
           setNotifications(prev => [newNotif, ...prev]);
           setUnreadCount(prev => prev + 1);
         }
@@ -78,6 +80,7 @@ export const NotificationBell = ({ userId }: { userId: string }) => {
         .select('*')
         .eq('user_id', userId)
         .eq('read', false)
+        .in('type', [...ACTIONABLE_NOTIFICATION_TYPES])
         .order('created_at', { ascending: false })
         .limit(50);
 
@@ -111,12 +114,17 @@ export const NotificationBell = ({ userId }: { userId: string }) => {
     }
   };
 
-  const handleNotificationClick = (notification: DBNotification) => {
-    const url = notification.data?.url;
-    if (notification.type === 'friend_request') {
-      navigate('/friends?tab=requests');
-    } else if (url) {
-      navigate(url);
+  const handleNotificationClick = async (notification: DBNotification) => {
+    const url = safeNotificationUrl(notification.data?.url);
+    if (notification.type !== 'friend_request') {
+      await supabase.from('notifications').update({ read: true }).eq('id', notification.id);
+      setNotifications(prev => prev.filter(item => item.id !== notification.id));
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    }
+    if (notification.type === 'friend_request') navigate('/friends?tab=requests');
+    else if (url) navigate(url);
+    else if (notification.type.startsWith('tournament_') && notification.data?.tournament_id) {
+      navigate(`/tournaments/${notification.data.tournament_id}`);
     }
   };
 

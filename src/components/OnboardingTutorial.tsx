@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Swords, Layers, Trophy, Users, Sparkles, ShoppingBag, ChevronRight, ChevronLeft, X } from "lucide-react";
+import { Swords, Layers, Trophy, Users, Sparkles, ChevronRight, ChevronLeft, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface OnboardingTutorialProps {
