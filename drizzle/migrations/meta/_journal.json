@@ -99,6 +99,13 @@
       "when": 1797146781689,
       "tag": "0013_scope_duel_room_metadata_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797186562356,
+      "tag": "0014_allow_swiss_top4_tournament_type",
+      "breakpoints": true
     }
   ]
 }
