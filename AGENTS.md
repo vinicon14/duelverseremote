@@ -9,4 +9,6 @@
 - Tournament registration and organizer permissions are checked in database functions; client-only checks cannot protect charges or event creation.
 - Track duel presence per tab/session without changing the match timer; explicit departure and stale-session recovery must not close rooms occupied on another device.
 - Keep private room passwords in `duel_room_secrets` with a deferred foreign key; the compatibility trigger writes the secret before its parent insert completes.
+- Keep the legacy duel password column NULL-enforced; active rooms stay discoverable, while finished private rooms are readable only by participants and moderation roles.
+- Tournament match reads must follow visible parent tournaments or participant/moderation access; internal judge records are limited to their owner and moderation roles.
 - Keep i18n `nonExplicitSupportedLngs` false because supported locale codes include regional variants without base-language resources.

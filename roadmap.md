@@ -1,5 +1,9 @@
 # Roadmap
 
+## Segurança selecionada — 13/12/2026
+- [x] Restringir leitura de partidas e registros de juízes; reforçar senhas ocultas e privacidade de salas finalizadas
+- [x] Validar com duas contas temporárias, executar 174 testes e repetir análise somente dos alertas selecionados
+
 - [x] Implementar a landing pública `/comece` conforme o plano aprovado
 - [x] Adicionar acesso discreto na página inicial
 - [ ] Verificar build, links, UTMs, mobile e acessibilidade

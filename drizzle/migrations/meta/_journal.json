@@ -85,6 +85,20 @@
       "when": 1797146480155,
       "tag": "0011_tournament_server_formats",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797146758124,
+      "tag": "0012_restrict_selected_match_and_judge_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797146781689,
+      "tag": "0013_scope_duel_room_metadata_reads",
+      "breakpoints": true
     }
   ]
 }
