@@ -130,7 +130,7 @@ export default function FriendChat() {
   // ---------- MOBILE: WhatsApp-style full screen ----------
   if (isMobile) {
     return (
-      <div className="fixed inset-0 flex flex-col bg-background z-40">
+      <div className="fixed inset-x-0 top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] flex flex-col bg-background z-40">
         {/* Header */}
         <header className="flex items-center gap-3 px-3 py-2 border-b border-border/40 bg-card/80 backdrop-blur-sm shrink-0"
                 style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>

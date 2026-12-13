@@ -21,7 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { NotificationBell } from "@/components/NotificationBell";
 import { OnlineUsersCounter } from "@/components/OnlineUsersCounter";
 import { TcgSwitcher } from "@/components/TcgSwitcher";
@@ -318,7 +318,7 @@ export const Navbar = () => {
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-xl transition-all duration-300 border-b border-white/5 ${scrolled ? 'bg-background/80' : 'bg-background/40'}`}>
       <div className="container flex h-16 items-center justify-between px-4 lg:px-8">
-        <Link to="/" className="flex items-center space-x-2">
+        <Link to="/" className="flex shrink-0 items-center space-x-2">
           <div className="text-xl font-black text-primary tracking-[0.2em] flex items-center gap-2">
             {isPro ? <Crown className="w-5 h-5 text-yellow-500 fill-yellow-500 drop-shadow-md" /> : <div className="w-2 h-6 bg-primary rounded-sm" />}
             DUELVERSE
@@ -326,7 +326,7 @@ export const Navbar = () => {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex flex-col flex-1 mx-4 relative overflow-hidden">
+        <div className="hidden md:flex min-w-0 flex-col flex-1 mx-4 relative overflow-hidden">
           <div
             ref={navScrollRef}
             className="flex items-center space-x-2 overflow-x-auto flex-1 scrollbar-none"
@@ -415,9 +415,10 @@ export const Navbar = () => {
               <Menu className="h-6 w-6" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-72 h-screen overflow-y-auto p-4">
-            <div className="flex flex-col space-y-1 pt-6 h-full pb-24">
-              <div className="flex items-center gap-2 pb-3 mb-2 border-b border-border">
+          <SheetContent side="right" className="w-72 max-w-[100vw] h-[100dvh] overflow-y-auto p-4">
+            <SheetTitle className="sr-only">{t('nav.mainMenu', 'Menu principal')}</SheetTitle>
+            <div className="flex flex-col space-y-1 pt-6 min-h-full pb-24">
+              <div className="flex flex-wrap items-center gap-2 pb-3 mb-2 border-b border-border">
                 {isAdmin && <TcgSwitcher />}
                 <OnlineUsersCounter />
                 <LanguageSelector compact userId={user?.id} currentLanguage={profile?.language_code} />

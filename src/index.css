@@ -494,6 +494,10 @@ div[id^="google_ads_iframe"] {
 }
 
 /* Mobile: lighter rendering + space for bottom nav */
+@media (min-width: 768px) {
+  /* Reserve the edge controls' footprint instead of covering page actions. */
+  body.has-page-arrows .router-view-animate { margin-inline: 4rem; }
+}
 @media (max-width: 767px) {
   body.has-mobile-bottom-nav { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
   .floating-elements { display: none !important; }

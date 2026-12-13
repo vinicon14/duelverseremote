@@ -256,7 +256,7 @@ export const FloatingCalculator = ({
         position: 'fixed',
         left: `${position.x}px`,
         top: `${position.y}px`,
-        zIndex: 1000,
+        zIndex: 40,
         cursor: isDragging ? 'grabbing' : 'default',
       }}
       className="select-none"
@@ -286,7 +286,7 @@ export const FloatingCalculator = ({
 
         {/* Content */}
         {!isMinimized && (
-          <div className="p-3 sm:p-4 space-y-3 w-72 sm:w-80 max-h-[70vh] overflow-y-auto">
+          <div className="p-3 sm:p-4 space-y-3 w-72 sm:w-80 overflow-y-auto" style={{ maxHeight: `max(0px, calc(100dvh - ${position.y}px - 3.5rem))` }}>
             {players.map((player, idx) => (
               <div key={player.key}>
                 {idx > 0 && <div className="border-t border-primary/20 my-2" />}

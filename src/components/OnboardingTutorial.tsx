@@ -112,7 +112,7 @@ export const OnboardingTutorial = ({ userId }: OnboardingTutorialProps) => {
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) finish(); }}>
-      <DialogContent className="max-w-md rounded-2xl border border-primary/30 bg-card p-0 overflow-hidden">
+      <DialogContent className="max-w-md rounded-2xl border border-primary/30 bg-card p-0 overflow-y-auto">
         <button
           onClick={finish}
           aria-label="Pular tutorial"

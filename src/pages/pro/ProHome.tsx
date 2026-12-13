@@ -25,7 +25,7 @@ export default function ProHome() {
         
         <main className="flex-1 container mx-auto px-4 pt-20 sm:pt-24 pb-8">
           {/* PRO Header */}
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex flex-wrap items-center gap-3 mb-6">
             <Crown className="w-8 h-8 text-yellow-500" />
             <div className="text-3xl font-bold text-gradient-pro bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600">
               DuelVerse PRO

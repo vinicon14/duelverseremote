@@ -143,7 +143,7 @@ export const WhatsAppButton = () => {
       aria-label={t("whatsappGroup.label")}
       title={t("whatsappGroup.dismissHint")}
       style={style}
-      className="fixed z-[60] flex h-11 w-11 items-center justify-center rounded-full border border-green-500/50 bg-background/80 backdrop-blur-md text-green-500 shadow-lg transition-colors hover:bg-green-500/10 hover:border-green-500 hover:shadow-green-500/20 select-none"
+      className="fixed z-40 flex h-11 w-11 items-center justify-center rounded-full border border-green-500/50 bg-background/80 backdrop-blur-md text-green-500 shadow-lg transition-colors hover:bg-green-500/10 hover:border-green-500 hover:shadow-green-500/20 select-none"
       onContextMenu={handleContextMenu}
       onMouseDown={handleMouseDown}
       onClick={(e) => {

@@ -166,7 +166,7 @@ export const FloatingCardSearch = () => {
         onClick={toggleOpen}
         variant="secondary"
         size="sm"
-        className="fixed bottom-4 left-4 z-[999] shadow-lg gap-2 backdrop-blur bg-card/80 border border-primary/30"
+        className="fixed bottom-4 left-4 z-40 shadow-lg gap-2 backdrop-blur bg-card/80 border border-primary/30"
         title="Buscar Cartas"
       >
         <BookOpen className="h-4 w-4" />
@@ -185,7 +185,7 @@ export const FloatingCardSearch = () => {
         top: state.y,
         width: state.w,
         height: state.minimized ? undefined : state.h,
-        zIndex: 1001, // acima do FloatingCalculator (1000)
+        zIndex: 45, // above the calculator, below modal dialogs
         cursor: isDragging ? "grabbing" : undefined,
       }}
       className="select-none rounded-xl border-2 border-primary/30 bg-card/85 backdrop-blur-md shadow-2xl overflow-hidden flex flex-col"

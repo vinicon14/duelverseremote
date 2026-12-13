@@ -98,7 +98,7 @@ export const NotificationPrompt = () => {
   if (!showPrompt || blockedRoute) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 max-w-sm animate-slide-up">
+    <div className="relative mx-4 mb-4 md:mx-auto md:max-w-lg animate-slide-up">
       <Card className="shadow-lg border-primary/20">
         <CardHeader className="relative pb-3">
           <Button

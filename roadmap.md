@@ -1,5 +1,10 @@
 # Roadmap
 
+## Elementos encobertos — 13/12/2026
+- [x] Revisar telas e corrigir cortes na Home, menus, janelas e áreas fixas no celular
+- [x] Separar convites Pro e conexão ao PC do conteúdo, reservar espaço para navegação lateral
+- [x] Validar 14 telas em três tamanhos, Home em janela baixa, formulário Party e menu mobile; 174 testes passam
+
 ## Segurança selecionada — 13/12/2026
 - [x] Restringir leitura de partidas e registros de juízes; reforçar senhas ocultas e privacidade de salas finalizadas
 - [x] Validar com duas contas temporárias, executar 174 testes e repetir análise somente dos alertas selecionados

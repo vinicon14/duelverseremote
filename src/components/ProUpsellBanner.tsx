@@ -60,7 +60,7 @@ export function ProUpsellBanner() {
   };
 
   return (
-    <div className="fixed inset-x-2 bottom-[4.5rem] md:bottom-4 md:left-auto md:right-4 md:max-w-sm z-40 rounded-xl border border-primary/30 bg-card/95 p-3 shadow-lg">
+    <div className="relative mx-4 mb-4 md:mx-auto md:max-w-lg rounded-xl border border-primary/30 bg-card/95 p-3 shadow-lg">
       <div className="flex items-start gap-3">
         <Crown className="h-5 w-5 shrink-0 text-primary mt-0.5" />
         <div className="flex-1 min-w-0">

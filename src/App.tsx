@@ -372,7 +372,6 @@ const MainAppContent = () => {
       <ConditionalMonetagLoader />
       <ProAdCleaner />
       <DuelCallNotification currentUserId={user?.id} />
-      <NotificationPrompt />
       <LegacyLanguageRedirect />
       <NativePermissionPrompt userId={user?.id} />
       <OnboardingTutorial userId={user?.id} />
@@ -385,12 +384,13 @@ const MainAppContent = () => {
       <BackgroundMusic />
       <SoundEffectsProvider />
       <PhonePairFab />
-      <MobileConnectFab />
       <FloatingCardSearchMount />
       <div className="router-view-animate">
         <RouterContent user={user} />
       </div>
+      <MobileConnectFab />
       <ProUpsellBanner />
+      <NotificationPrompt />
       <MobileBottomNav userId={user?.id} />
     </BrowserRouter>
   );

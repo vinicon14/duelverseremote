@@ -150,7 +150,7 @@
  
    return (
      <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+       <DialogContent className="max-w-4xl max-h-[90dvh] overflow-y-auto flex flex-col">
          <DialogHeader>
            <DialogTitle className="flex items-center gap-2">
              <ArrowLeftRight className="h-5 w-5 text-primary" />
@@ -180,7 +180,7 @@
            )}
          </div>
  
-         <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 overflow-hidden">
+         <div className="shrink-0 grid grid-cols-1 md:grid-cols-2 gap-4">
            <div className="flex flex-col border rounded-lg overflow-hidden">
              <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'main' | 'extra')} className="flex flex-col h-full">
                <TabsList className="w-full grid grid-cols-2 rounded-none">

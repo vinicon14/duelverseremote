@@ -614,7 +614,7 @@ const DeckBuilder = () => {
     <div className="min-h-screen bg-transparent">
       <Navbar />
       
-      <div className="pt-16 h-screen flex flex-col">
+      <div className="pt-16 h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] md:h-[100dvh] flex flex-col">
         {/* Header */}
         <div className="p-4 border-b border-border flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
@@ -670,8 +670,8 @@ const DeckBuilder = () => {
         </div>
 
         {/* Mobile Tabs */}
-        <div className="md:hidden flex-1 flex flex-col">
-          <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v as 'search' | 'deck')} className="flex-1 flex flex-col">
+        <div className="md:hidden min-h-0 flex-1 flex flex-col">
+          <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v as 'search' | 'deck')} className="min-h-0 flex-1 flex flex-col">
             <TabsList className="w-full grid grid-cols-2 rounded-none">
               <TabsTrigger value="search" className="gap-2">
                 <Search className="h-4 w-4" />
@@ -682,10 +682,10 @@ const DeckBuilder = () => {
                 {t.deck}
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="search" className="flex-1 mt-0">
+            <TabsContent value="search" className="min-h-0 flex-1 mt-0 overflow-y-auto">
               <CardSearchPanel language={language} onCardClick={handleCardClick} />
             </TabsContent>
-            <TabsContent value="deck" className="flex-1 mt-0">
+            <TabsContent value="deck" className="min-h-0 flex-1 mt-0 overflow-y-auto">
               <DeckPanel
                 mainDeck={mainDeck}
                 extraDeck={extraDeck}
@@ -705,7 +705,7 @@ const DeckBuilder = () => {
         </div>
 
         {/* Desktop Resizable Panels */}
-        <div className="hidden md:flex flex-1 overflow-hidden">
+        <div className="hidden md:flex min-h-0 flex-1 overflow-hidden">
           <ResizablePanelGroup direction="horizontal">
             <ResizablePanel defaultSize={35} minSize={25} maxSize={50}>
               <CardSearchPanel language={language} onCardClick={handleCardClick} />

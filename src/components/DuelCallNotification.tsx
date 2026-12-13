@@ -385,10 +385,10 @@ export const DuelCallNotification = ({ currentUserId }: { currentUserId?: string
   const tcgType = invite.duel?.tcg_type || 'yugioh';
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/95 backdrop-blur-lg">
+    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-start overflow-y-auto py-6 bg-black/95 backdrop-blur-lg">
       <div className="absolute inset-0 bg-gradient-to-b from-primary/20 via-transparent to-primary/10 animate-pulse pointer-events-none" />
 
-      <div className="relative z-10 flex flex-col items-center gap-6 px-6 text-center">
+      <div className="relative z-10 my-auto shrink-0 flex flex-col items-center gap-6 px-6 text-center">
         {/* TCG Badge */}
         <div className="px-4 py-1.5 rounded-full bg-primary/20 border border-primary/40 text-primary font-semibold text-sm">
           {TCG_LABELS[tcgType] || tcgType}

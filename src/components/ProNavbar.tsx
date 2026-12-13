@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { NotificationBell } from "@/components/NotificationBell";
 import { OnlineUsersCounter } from "@/components/OnlineUsersCounter";
 
@@ -145,7 +145,7 @@ export const ProNavbar = () => {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-yellow-500/30 bg-card/95 backdrop-blur-lg">
       <div className="container flex h-16 items-center justify-between px-4">
-        <Link to="/pro/home" className="flex items-center space-x-2">
+        <Link to="/pro/home" className="flex shrink-0 items-center space-x-2">
           <Crown className="w-6 h-6 text-yellow-500" />
           <div className="text-2xl font-bold text-gradient-pro bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600">
             DUELVERSE PRO
@@ -153,7 +153,7 @@ export const ProNavbar = () => {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center space-x-2 overflow-x-auto flex-1 mx-4">
+        <div className="hidden md:flex min-w-0 items-center space-x-2 overflow-x-auto flex-1 mx-4">
           <div className="flex items-center space-x-2 min-w-max">
             <NavLinks />
           </div>
@@ -209,6 +209,7 @@ export const ProNavbar = () => {
             </Button>
           </SheetTrigger>
           <SheetContent side="right" className="w-64 border-yellow-500/20">
+            <SheetTitle className="sr-only">Menu principal PRO</SheetTitle>
             <div className="flex flex-col space-y-4 mt-8">
               <div className="flex items-center gap-2 pb-2 border-b border-border">
                 <OnlineUsersCounter />

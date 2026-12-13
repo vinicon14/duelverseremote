@@ -24,10 +24,10 @@ export default function Home() {
 
   return (
     <SidebarProvider defaultOpen>
-      <div className="h-[100dvh] overflow-hidden bg-transparent flex w-full">
+      <div className="min-h-[100dvh] bg-transparent flex w-full">
         <Navbar />
         
-        <main className="flex-1 container max-w-5xl mx-auto px-4 pt-24 pb-6 h-[100dvh] overflow-y-auto md:overflow-hidden flex flex-col justify-center">
+        <main className="flex-1 container max-w-5xl mx-auto px-4 pt-24 pb-24 min-h-[100dvh] flex flex-col justify-start">
         <h1 className="sr-only">{t('home.quickMatchTitle')} - Duelverse</h1>
         <div className="flex flex-col md:flex-row gap-4 md:gap-6">
           {/* Quick Match - HERO SECTION (desktop only) */}

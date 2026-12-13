@@ -93,7 +93,7 @@ export const MobileVideoFeed = ({ recordings }: Props) => {
   }
 
   return (
-    <div className="fixed inset-0 bg-black z-40">
+    <div className="fixed inset-x-0 top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] bg-black z-40">
       {/* Top bar */}
       <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-black/70 to-transparent">
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="text-white hover:bg-white/10">
@@ -107,14 +107,14 @@ export const MobileVideoFeed = ({ recordings }: Props) => {
 
       <div
         ref={containerRef}
-        className="h-[100dvh] w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+        className="h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
         style={{ scrollbarWidth: "none" }}
       >
         {recordings.map((r, idx) => (
           <div
             key={r.id}
             data-idx={idx}
-            className="relative h-[100dvh] w-full snap-start snap-always flex items-center justify-center bg-black"
+            className="relative h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] w-full snap-start snap-always flex items-center justify-center bg-black"
             onClick={() => togglePlay(idx)}
           >
             <video

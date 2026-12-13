@@ -3,8 +3,8 @@ import { Smartphone } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 /**
- * Minimalist mobile-only floating shortcut → "Conectar ao Computador".
- * Compact icon-only button to avoid blocking content like the global chat.
+ * Mobile-only shortcut → "Conectar ao Computador".
+ * Kept in document flow so it cannot cover chat or page actions.
  */
 export const MobileConnectFab = () => {
   const isMobile = useIsMobile();
@@ -19,9 +19,10 @@ export const MobileConnectFab = () => {
       to="/phone-connect"
       aria-label="Conectar ao PC"
       title="Conectar ao PC"
-      className="fixed bottom-20 right-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground/80 backdrop-blur-md shadow-sm transition-colors hover:bg-background/90 hover:text-foreground"
+      className="mx-4 my-4 flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border/60 bg-background/70 px-4 text-foreground/80 shadow-sm transition-colors hover:bg-background/90 hover:text-foreground"
     >
       <Smartphone className="h-4 w-4" />
+      <span>Conectar ao PC</span>
     </Link>
   );
 };

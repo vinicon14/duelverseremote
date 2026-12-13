@@ -20,11 +20,13 @@ export function PageNavigationArrows() {
   const currentIndex = MAIN_ROUTES.indexOf(location.pathname);
   
   useEffect(() => {
+    document.body.classList.toggle('has-page-arrows', currentIndex !== -1);
     if (currentIndex !== -1) {
       setShowArrows(true);
     } else {
       setShowArrows(false);
     }
+    return () => document.body.classList.remove('has-page-arrows');
   }, [currentIndex]);
   
   const handlePrev = () => {
