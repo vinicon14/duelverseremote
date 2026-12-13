@@ -50,6 +50,8 @@
 - [ ] Publicar apenas após validação integral — bloqueado pelos itens anteriores e pelos limites registrados no aceite
 
 ## Campanha Google Ads multilíngue
-- [ ] Concluir o plano (países por idioma, pesquisa, tipo de campanha, textos) — aguardando respostas do usuário
+- [x] Plano, pesquisa, tipo (Performance Max), logo e 6 imagens sem texto
+- [ ] Receber os vídeos do usuário — aguardando envio
+- [ ] Escrever os textos dos anúncios em pt-BR, inglês e espanhol para aprovação
 - [ ] Conectar a conta Google Ads ao projeto — aguardando o dono da conexão compartilhá-la com o proprietário do projeto
 - [ ] Instalar a medição de cadastro do Google Ads e criar as campanhas na ordem Brasil → EUA → demais países
