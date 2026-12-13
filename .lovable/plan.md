@@ -1,6 +1,16 @@
 # Rework do DuelVerse: navegação, fluxos e correções
 
-Critério principal: **duelos finalizados com resultado registrado por semana**. Toda mudança precisa encurtar o caminho "chegar → ter deck → achar oponente → duelar → registrar resultado", ou consertar algo que hoje impede esse caminho. **Status:** direção aprovada. A marca, todas as funcionalidades e todas as URLs são preservadas. O rework é feito em fases, e a publicação só acontece ao final de todas elas, já autorizada pelo Vinicius. Fase 1 em execução.
+Critério principal: **duelos finalizados com resultado registrado por semana**. Toda mudança precisa encurtar o caminho "chegar → ter deck → achar oponente → duelar → registrar resultado", ou consertar algo que hoje impede esse caminho. **Status:** direção aprovada. A marca e as URLs públicas são preservadas. O rework é feito em fases, e a publicação só acontece ao final de todas elas, já autorizada pelo Vinicius.
+
+## Especificação Duelverse 2.0 — 13/12/2026
+
+O usuário enviou `Documento_Conceitual_do_Duelverse.md` e pediu a implementação integral. Este documento passa a orientar as fases restantes, com estas decisões explícitas:
+
+- **Sem microtransações estéticas:** vendas avulsas de sleeves, playmats e avatares serão removidas. A monetização fica concentrada em Duelverse Pro e inscrições de torneios. Links antigos devem continuar resolvendo para uma área válida, sem apagar dados por conta própria.
+- **Menu principal com quatro abas:** Duelos, Torneios, Deckbuild e Amigos, confirmado pelo usuário. O painel administrativo permanece separado.
+- **Arena Smart Click:** clique na carta e clique no destino substituem o fluxo principal de arrastar; matérias Xyz são selecionadas no campo e acopladas automaticamente.
+- **Regras competitivas:** somente vitória/derrota, derrota/vitória ou derrota dupla; bye recebe uma vitória; sala é excluída quando fica sem ocupantes.
+- **Restrições preservadas:** celular continua somente como espectador em duelos; Party mantém o dock inferior; nenhuma RLS fica mais aberta; nenhum segredo ou integração externa é inventado.
 
 ## 1. O que existe hoje (lido no repositório)
 
