@@ -7,7 +7,7 @@ interface SmartPlacementModalProps {
   open: boolean;
   card: GameCard | null;
   zone: FieldZoneType | null;
-  source: "hand" | "extraDeck" | null;
+  source: "hand" | "extraDeck" | "graveyard" | "banished" | null;
   onClose: () => void;
   onPlace: (faceDown: boolean, position: "attack" | "defense") => void;
 }

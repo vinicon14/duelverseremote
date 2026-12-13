@@ -43,6 +43,7 @@ import { toast } from 'sonner';
 import {
   canUseZoneForCard,
   moveFieldCard,
+  movePileCard,
   resolveExtraSummon,
   resolvePendulumSummon,
   isPendulum,
@@ -235,7 +236,7 @@ export const DuelDeckViewer = ({
   const [deckContextMenu, setDeckContextMenu] = useState<{ x: number; y: number } | null>(null);
   const [smartSelection, setSmartSelection] = useState<{
     card: GameCard;
-    source: 'hand' | 'field' | 'extraDeck';
+    source: 'hand' | 'field' | 'extraDeck' | 'graveyard' | 'banished';
     zone?: SingleFieldZone;
     materialIds: string[];
   } | null>(null);
@@ -775,137 +776,28 @@ export const DuelDeckViewer = ({
   }, [attachMode, fieldState, smartSelection, selectedMaterialIds]);
 
   const handleCardDrop = useCallback((zone: FieldZoneType, card: GameCard & { sourceZone?: FieldZoneType | 'hand' }) => {
-    const sourceZone = card.sourceZone;
-    const singleCardZones = ['monster1', 'monster2', 'monster3', 'monster4', 'monster5',
-      'spell1', 'spell2', 'spell3', 'spell4', 'spell5', 'extraMonster1', 'extraMonster2', 'fieldSpell'];
-    if (sourceZone && singleCardZones.includes(sourceZone)) {
-      setFieldState(prev => moveFieldCard(prev, sourceZone as SingleFieldZone, zone));
+    const source = card.sourceZone;
+    if (!source) return;
+    if (!canUseZoneForCard(card, zone)) {
+      toast.error('Essa carta não pode ser colocada nessa zona.');
       return;
     }
-
-    // Handle dropped card from drag and drop
-    setFieldState(prev => {
-      const sourceZone = card.sourceZone;
-      const newState = { ...prev };
-
-      // Remove from source zone
-      if (sourceZone) {
-        // Remove sourceZone from card data
-        const cleanCard = { ...card };
-        delete (cleanCard as any).sourceZone;
-
-        // Check if source is a single-card zone
-        const singleCardZones = ['monster1', 'monster2', 'monster3', 'monster4', 'monster5',
-          'spell1', 'spell2', 'spell3', 'spell4', 'spell5',
-          'extraMonster1', 'extraMonster2', 'fieldSpell'] as const;
-
-        if (singleCardZones.includes(sourceZone as any)) {
-          // When moving from a field zone, detach XYZ materials to graveyard
-          const fieldCard = newState[sourceZone] as GameCard | null;
-          if (fieldCard?.attachedCards && fieldCard.attachedCards.length > 0) {
-            newState.graveyard = [...newState.graveyard, ...fieldCard.attachedCards];
-          }
-          newState[sourceZone] = null;
-        } else if (['graveyard', 'banished', 'deck', 'extraDeck', 'sideDeck'].includes(sourceZone)) {
-          const sourceArray = [...(newState[sourceZone as keyof FieldState] as GameCard[])];
-          const idx = sourceArray.findIndex(c => c.instanceId === cleanCard.instanceId);
-          if (idx !== -1) {
-            sourceArray.splice(idx, 1);
-            (newState as any)[sourceZone] = sourceArray;
-          }
-        }
-      }
-
-      // Remove from hand if present
-      const handIndex = newState.hand.findIndex(c => c.instanceId === card.instanceId);
-      if (handIndex !== -1) {
-        const newHand = [...newState.hand];
-        newHand.splice(handIndex, 1);
-        newState.hand = newHand;
-      }
-
-      // Clean card data before placing
-      const placedCard = { ...card, isFaceDown: false, attachedCards: undefined };
-      delete (placedCard as any).sourceZone;
-      
-      // Place in target zone
-      if (zone === 'graveyard') {
-        newState.graveyard = [...newState.graveyard, placedCard];
-      } else if (zone === 'banished') {
-        newState.banished = [...newState.banished, placedCard];
-      } else if (zone === 'deck') {
-        newState.deck = [...newState.deck, placedCard];
-      } else if (zone === 'sideDeck') {
-        newState.sideDeck = [...newState.sideDeck, placedCard];
-      } else if (zone === 'extraDeck') {
-        newState.extraDeck = [...newState.extraDeck, placedCard];
-      } else {
-        // Single card zone - check if occupied
-        if (newState[zone] !== null) {
-          return prev; // Zone occupied, don't drop
-        }
-        (newState as any)[zone] = { ...placedCard, position: 'attack' };
-      }
-
-      return newState;
-    });
+    setFieldState(prev => ['hand', 'graveyard', 'banished', 'deck', 'extraDeck', 'sideDeck'].includes(source)
+      ? movePileCard(prev, source as PileZone | 'hand', card.instanceId, zone)
+      : moveFieldCard(prev, source as SingleFieldZone, zone));
   }, []);
 
-  // Handle drop on hand zone
   const handleHandDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     const cardData = e.dataTransfer.getData('application/json');
     if (!cardData) return;
-
     try {
-      const card = JSON.parse(cardData) as GameCard & { sourceZone?: FieldZoneType };
-      
-      // Prevent duplicating if already in hand (dragging from hand to hand)
-      if ((card as any).sourceZone === 'hand') {
-        return;
-      }
-      
-      const sourceZone = card.sourceZone;
-      const singleCardZones = ['monster1', 'monster2', 'monster3', 'monster4', 'monster5',
-        'spell1', 'spell2', 'spell3', 'spell4', 'spell5', 'extraMonster1', 'extraMonster2', 'fieldSpell'];
-      if (sourceZone && singleCardZones.includes(sourceZone)) {
-        setFieldState(prev => moveFieldCard(prev, sourceZone as SingleFieldZone, 'hand'));
-        return;
-      }
-
-      setFieldState(prev => {
-        const newState = { ...prev };
-
-        // Remove from source zone
-        if (sourceZone) {
-          const singleCardZones = ['monster1', 'monster2', 'monster3', 'monster4', 'monster5',
-            'spell1', 'spell2', 'spell3', 'spell4', 'spell5',
-            'extraMonster1', 'extraMonster2', 'fieldSpell'] as const;
-
-          if (singleCardZones.includes(sourceZone as any)) {
-            // Send materials to GY
-            const fieldCard = newState[sourceZone] as GameCard;
-            if (fieldCard?.attachedCards) {
-              newState.graveyard = [...newState.graveyard, ...fieldCard.attachedCards];
-            }
-            newState[sourceZone] = null;
-          } else if (['graveyard', 'banished', 'deck', 'extraDeck', 'sideDeck'].includes(sourceZone)) {
-            const sourceArray = [...(newState[sourceZone as keyof FieldState] as GameCard[])];
-            const idx = sourceArray.findIndex(c => c.instanceId === card.instanceId);
-            if (idx !== -1) {
-              sourceArray.splice(idx, 1);
-              (newState as any)[sourceZone] = sourceArray;
-            }
-          }
-        }
-
-        // Add to hand
-        const cleanCard = { ...card, isFaceDown: false, attachedCards: undefined };
-        delete (cleanCard as any).sourceZone;
-        newState.hand = [...newState.hand, cleanCard];
-
-        return newState;
-      });
+      const card = JSON.parse(cardData) as GameCard & { sourceZone?: FieldZoneType | 'hand' };
+      const source = card.sourceZone;
+      if (!source || source === 'hand') return;
+      setFieldState(prev => ['graveyard', 'banished', 'deck', 'extraDeck', 'sideDeck'].includes(source)
+        ? movePileCard(prev, source as PileZone, card.instanceId, 'hand')
+        : moveFieldCard(prev, source as SingleFieldZone, 'hand'));
     } catch (err) {
       console.error('Failed to parse dropped card:', err);
     }
@@ -936,6 +828,13 @@ export const DuelDeckViewer = ({
           [smartPlacementZone]: { ...sourceCard, isFaceDown: pendulumScale ? false : faceDown, position },
         };
       });
+    } else if (smartSelection.source === 'graveyard' || smartSelection.source === 'banished') {
+      const next = movePileCard(fieldState, smartSelection.source, smartSelection.card.instanceId, smartPlacementZone, { faceDown, position });
+      if (next === fieldState) {
+        toast.error('A zona está ocupada ou a carta não está mais na origem. Nenhuma carta foi movida.');
+        return;
+      }
+      setFieldState(next);
     } else if (smartSelection.source === 'extraDeck') {
       if (isPendulum(smartSelection.card) && smartSelection.card.isFaceDown === false && smartSelection.materialIds.length === 0) {
         const zone = smartPlacementZone as SingleFieldZone;
@@ -1198,12 +1097,11 @@ export const DuelDeckViewer = ({
     });
   }, [cardActionsModal]);
 
-  const handleZoneViewerAction = useCallback((action: string, card: GameCard, index: number) => {
-    const zone = viewerModal.zone;
-    if (!zone) return;
-
+  const handleZoneViewerAction = useCallback((action: string, card: GameCard, _index: number, sourceZone = viewerModal.zone) => {
+    if (!sourceZone || sourceZone === 'hand') return;
+    const source = sourceZone as PileZone;
     if (action === 'toField') {
-      const result = reviveCardFromPile(fieldState, zone as PileZone, card.instanceId);
+      const result = reviveCardFromPile(fieldState, source, card.instanceId);
       if (!result.moved) {
         toast.error('Não há uma zona compatível livre. A carta permaneceu no lugar.');
         return;
@@ -1212,53 +1110,15 @@ export const DuelDeckViewer = ({
       setViewerModal({ open: false, zone: null });
       return;
     }
-
-    setFieldState(prev => {
-      const newState = { ...prev };
-      const sourceArray = [...(prev[zone as keyof FieldState] as GameCard[])];
-      sourceArray.splice(index, 1);
-      newState[zone as keyof FieldState] = sourceArray as any;
-
-      // Use the updated sourceArray if moving within the same zone (deck)
-      const currentDeck = zone === 'deck' ? sourceArray : prev.deck;
-
-      switch (action) {
-        case 'toHand':
-          newState.hand = [...prev.hand, { ...card, isFaceDown: false }];
-          // Cards taken from the deck are revealed temporarily. No auto-shuffle.
-          if (zone === 'deck' || zone === 'extraDeck' || zone === 'sideDeck') {
-            revealHandCard(card.instanceId);
-          }
-          break;
-
-        case 'toGY':
-          newState.graveyard = zone === 'graveyard' ? sourceArray : [...prev.graveyard, card];
-          break;
-        case 'toBanished':
-          newState.banished = zone === 'banished' ? sourceArray : [...prev.banished, card];
-          break;
-        case 'toTop':
-          newState.deck = [card, ...currentDeck];
-          break;
-        case 'toBottom':
-          newState.deck = [...currentDeck, card];
-          break;
-        case 'toField': {
-          const occupiedZones = ['monster1', 'monster2', 'monster3', 'monster4', 'monster5', 'spell1', 'spell2', 'spell3', 'spell4', 'spell5', 'extraMonster1', 'extraMonster2', 'fieldSpell'].filter(z => prev[z as keyof FieldState] !== null);
-          const result = findPriorityZone(card, zone as CardSourceZone, occupiedZones as FieldZoneType[]);
-          if (result.zone) {
-            (newState as any)[result.zone] = { 
-              ...card, 
-              isFaceDown: result.faceDown, 
-              position: result.faceDown ? 'attack' : 'attack' 
-            };
-          }
-          break;
-        }
-      }
-
-      return newState;
-    });
+    const destination = action === 'toHand' ? 'hand' : action === 'toGY' ? 'graveyard'
+      : action === 'toBanished' || action === 'banishDown' ? 'banished'
+      : action === 'toTop' || action === 'toBottom' ? 'deck' : null;
+    if (!destination) return;
+    setFieldState(prev => movePileCard(prev, source, card.instanceId, destination, {
+      faceDown: action === 'banishDown',
+      deckPosition: action === 'toTop' ? 'top' : action === 'toBottom' ? 'bottom' : undefined,
+    }));
+    if (action === 'toHand' && ['deck', 'extraDeck', 'sideDeck'].includes(source)) revealHandCard(card.instanceId);
   }, [viewerModal.zone, revealHandCard, fieldState]);
 
   const handleSmartCardAction = useCallback((action: SmartCardAction) => {
@@ -1286,14 +1146,8 @@ export const DuelDeckViewer = ({
       const actionMap: Partial<Record<SmartCardAction, string>> = {
         graveyard: 'toGY', banish: 'toBanished', hand: 'toHand', topDeck: 'toTop', bottomDeck: 'toBottom', invoke: 'toField',
       };
-      if (action === 'banishDown') {
-        setFieldState(prev => ({
-          ...prev,
-          [zone]: (prev[zone as PileZone] as GameCard[]).filter(item => item.instanceId !== card.instanceId),
-          banished: [...prev.banished.filter(item => item.instanceId !== card.instanceId), { ...card, isFaceDown: true }],
-        }));
-      } else if (actionMap[action]) {
-        handleZoneViewerAction(actionMap[action], card, context.index ?? 0);
+      if (action === 'banishDown' || actionMap[action]) {
+        handleZoneViewerAction(action === 'banishDown' ? action : actionMap[action]!, card, context.index ?? 0, zone);
       }
       setCardContextMenu(null);
       return;
@@ -1766,8 +1620,8 @@ export const DuelDeckViewer = ({
 
       <SmartPlacementModal
         open={!!smartPlacementZone && !!smartSelection}
-        card={smartSelection?.source === 'hand' || smartSelection?.source === 'extraDeck' ? smartSelection.card : null}
-        source={smartSelection?.source === 'hand' || smartSelection?.source === 'extraDeck' ? smartSelection.source : null}
+        card={smartSelection && smartSelection.source !== 'field' ? smartSelection.card : null}
+        source={smartSelection && smartSelection.source !== 'field' ? smartSelection.source : null}
         zone={smartPlacementZone}
         onClose={() => setSmartPlacementZone(null)}
         onPlace={handleSmartPlacement}
@@ -1800,7 +1654,7 @@ export const DuelDeckViewer = ({
       {/* Zone Viewer Modal */}
       <ZoneViewerModal
         open={viewerModal.open}
-        onClose={() => setViewerModal({ open: false, zone: null })}
+        onClose={() => { setViewerModal({ open: false, zone: null }); setCardContextMenu(null); }}
         zone={viewerModal.zone}
         cards={
           viewerModal.zone 
@@ -1820,7 +1674,10 @@ export const DuelDeckViewer = ({
             return;
           }
           if (viewerModal.zone === 'graveyard' || viewerModal.zone === 'banished') {
-            setCardContextMenu({ card, source: 'pile', zone: viewerModal.zone, index: idx, x: window.innerWidth / 2 - 110, y: window.innerHeight / 2 - 150 });
+            setSmartSelection({ card, source: viewerModal.zone, materialIds: [] });
+            setSelectedMaterialIds([]);
+            setCardContextMenu(null);
+            setViewerModal({ open: false, zone: null });
             return;
           }
           handleZoneViewerAction('toHand', card, idx);
@@ -1830,6 +1687,9 @@ export const DuelDeckViewer = ({
           e.preventDefault();
           setCardContextMenu({ card, source: 'pile', zone: viewerModal.zone as FieldZoneType, index: idx, x: e.clientX, y: e.clientY });
         }}
+        cardActions={cardContextMenu?.source === 'pile' && viewerModal.open ? (
+          <SmartCardContextMenu {...cardContextMenu} inline onAction={handleSmartCardAction} onClose={() => setCardContextMenu(null)} />
+        ) : null}
         onAddToHand={(card, idx) => handleZoneViewerAction('toHand', card, idx)}
         onSendToGY={(card, idx) => handleZoneViewerAction('toGY', card, idx)}
         onSendToBanished={(card, idx) => handleZoneViewerAction('toBanished', card, idx)}
@@ -1915,7 +1775,7 @@ export const DuelDeckViewer = ({
       />
 
 
-      {cardContextMenu && (
+      {cardContextMenu && !(cardContextMenu.source === 'pile' && viewerModal.open) && (
         <SmartCardContextMenu
           {...cardContextMenu}
           source={cardContextMenu.source}

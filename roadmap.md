@@ -1,5 +1,10 @@
 # Roadmap
 
+## Movimentação na Arena Digital — 13/12/2026
+- [x] Reproduzir o bloqueio de ações do cemitério e banimento e corrigir o menu dentro da janela
+- [x] Permitir escolher destino no campo e unificar movimentações por identidade de carta
+- [x] Validar retorno à mão/deck, banimento e invocação em 1280x1800 e 590x677; 188 testes passam
+
 ## Elementos encobertos — 13/12/2026
 - [x] Revisar telas e corrigir cortes na Home, menus, janelas e áreas fixas no celular
 - [x] Separar convites Pro e conexão ao PC do conteúdo, reservar espaço para navegação lateral

@@ -48,6 +48,7 @@ const appendToPile = (state: FieldState, zone: PileZone, cards: GameCard[]) => {
 export const moveFieldCard = (current: FieldState, source: SingleFieldZone, destination: CardDestination): FieldState => {
   const sourceCard = current[source];
   if (!sourceCard) return current;
+  if (destination !== "hand" && !canUseZoneForCard(sourceCard, destination)) return current;
   if (isSingleFieldZone(destination) && current[destination]) return current;
   if (source === destination) return current;
 
@@ -70,6 +71,32 @@ export const moveFieldCard = (current: FieldState, source: SingleFieldZone, dest
 /** Pendulum cards destroyed on the field go face-up to Extra Deck; other cards go to GY. */
 export const sendFieldCardToGraveyard = (current: FieldState, source: SingleFieldZone): FieldState =>
   moveFieldCard(current, source, "graveyard");
+
+/** Uses the live source identity, never a viewer index or stale dragged copy. */
+export const movePileCard = (
+  current: FieldState,
+  source: PileZone | "hand",
+  instanceId: string,
+  destination: CardDestination,
+  options: { faceDown?: boolean; position?: "attack" | "defense"; deckPosition?: "top" | "bottom" } = {},
+): FieldState => {
+  const card = current[source].find(item => item.instanceId === instanceId);
+  if (!card) return current;
+  if (source === destination && !(destination === "deck" && options.deckPosition)
+    && (options.faceDown === undefined || options.faceDown === !!card.isFaceDown)) return current;
+  if (isSingleFieldZone(destination) && (current[destination] || !canUseZoneForCard(card, destination))) return current;
+  const next = { ...current, [source]: current[source].filter(item => item.instanceId !== instanceId) } as FieldState;
+  const moved = {
+    ...withoutSourceZone(card),
+    isFaceDown: options.faceDown ?? false,
+    position: normalized(card.type).includes("link") ? "attack" as const : options.position ?? "attack" as const,
+    attachedCards: undefined,
+  };
+  if (isSingleFieldZone(destination)) next[destination] = moved;
+  else if (destination === "deck" && options.deckPosition === "top") next.deck = [moved, ...next.deck];
+  else next[destination] = [...next[destination], moved];
+  return next;
+};
 
 const firstFreeRevivalZone = (card: GameCard, state: FieldState): SingleFieldZone | null => {
   if (isMonster(card)) {
@@ -97,8 +124,7 @@ export const reviveCardFromPile = (current: FieldState, source: PileZone, instan
   const zone = firstFreeRevivalZone(sourceCard, current);
   if (!zone) return { state: current, moved: false, zone: null };
 
-  const next = { ...current, [source]: current[source].filter((item) => item.instanceId !== instanceId) } as FieldState;
-  next[zone] = { ...sourceCard, isFaceDown: false, position: "attack", attachedCards: undefined };
+  const next = movePileCard(current, source, instanceId, zone);
   return { state: next, moved: true, zone };
 };
 

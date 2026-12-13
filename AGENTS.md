@@ -6,6 +6,7 @@
 
 - Keep the four primary navigation destinations in `src/utils/navigation.ts`; expose secondary tools through contextual menus so existing URLs remain reachable.
 - Keep manual arena state transitions in `src/utils/arenaSmartClick.ts` and redact face-down card identities before broadcasting; this prevents card loss and hidden-information leaks.
+- Render pile-card action menus inside the zone dialog; modal focus and pointer isolation otherwise blocks them. Resolve pile moves by live instance ID, never display index, to prevent stale actions from losing or duplicating cards.
 - Tournament registration and organizer permissions are checked in database functions; client-only checks cannot protect charges or event creation.
 - Track duel presence per tab/session without changing the match timer; explicit departure and stale-session recovery must not close rooms occupied on another device.
 - Keep private room passwords in `duel_room_secrets` with a deferred foreign key; the compatibility trigger writes the secret before its parent insert completes.

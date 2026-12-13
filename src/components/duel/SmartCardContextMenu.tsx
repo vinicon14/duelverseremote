@@ -12,9 +12,10 @@ interface SmartCardContextMenuProps {
   y: number;
   onAction: (action: SmartCardAction) => void;
   onClose: () => void;
+  inline?: boolean;
 }
 
-export function SmartCardContextMenu({ card, source, x, y, onAction, onClose }: SmartCardContextMenuProps) {
+export function SmartCardContextMenu({ card, source, x, y, onAction, onClose, inline = false }: SmartCardContextMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const close = (event: MouseEvent) => {
@@ -40,8 +41,8 @@ export function SmartCardContextMenu({ card, source, x, y, onAction, onClose }: 
       ref={ref}
       role="menu"
       aria-label={`Ações de ${card.name}`}
-      className="fixed z-[100] w-56 rounded-lg border border-border bg-card p-1.5 shadow-xl"
-      style={{ left: Math.min(x, window.innerWidth - 240), top: Math.min(y, window.innerHeight - 360) }}
+      className={`${inline ? 'relative w-full max-h-64' : 'fixed z-[100] w-56 max-h-[calc(100dvh-1rem)]'} overflow-y-auto rounded-lg border border-border bg-card p-1.5 shadow-xl`}
+      style={inline ? undefined : { left: Math.max(8, Math.min(x, window.innerWidth - 240)), top: Math.max(8, Math.min(y, window.innerHeight - 360)) }}
     >
       <p className="truncate px-2 py-1 text-xs font-semibold">{card.name}</p>
       {action("details", "Ver detalhes", <BookOpen className="h-3.5 w-3.5" />)}

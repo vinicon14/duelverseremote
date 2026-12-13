@@ -36,6 +36,8 @@ interface ZoneViewerModalProps {
   hasXYZMonster?: boolean;
   onAttachAsMaterial?: (card: GameCard, index: number) => void;
   isDeck?: boolean;
+  /** Actions belong inside the modal's focus/pointer boundary. */
+  cardActions?: React.ReactNode;
 }
 
 const getZoneInfo = (zone: FieldZoneType | 'hand' | null) => {
@@ -76,6 +78,7 @@ export const ZoneViewerModal = ({
   hasXYZMonster,
   onAttachAsMaterial,
   isDeck = false,
+  cardActions,
 }: ZoneViewerModalProps) => {
   if (!zone) return null;
 
@@ -110,7 +113,7 @@ export const ZoneViewerModal = ({
           </div>
         )}
 
-        <ScrollArea className="h-[400px] pr-3">
+        <ScrollArea className={cn("pr-3", cardActions ? "h-40" : "h-[min(400px,50dvh)]")}>
           {cards.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-32 text-muted-foreground">
               <Icon className={cn("h-8 w-8 mb-2", color)} />
@@ -139,6 +142,7 @@ export const ZoneViewerModal = ({
             </div>
           )}
         </ScrollArea>
+        {cardActions}
       </DialogContent>
     </Dialog>
   );

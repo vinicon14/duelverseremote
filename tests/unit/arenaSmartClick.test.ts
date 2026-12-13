@@ -4,6 +4,7 @@ import {
   canUseZoneForCard,
   resolvePendulumSummon,
   moveFieldCard,
+  movePileCard,
   resolveExtraSummon,
   reviveCardFromPile,
   sendFieldCardToGraveyard,
@@ -131,6 +132,71 @@ describe("Smart Click e conservação de cartas", () => {
     expect(result.monster1).toBeNull();
     expect(result.graveyard).toHaveLength(0);
     expect(result.extraDeck[0]).toMatchObject({ instanceId: pendulum.instanceId, isFaceDown: false });
+  });
+});
+
+describe("movimentação do cemitério e banimento", () => {
+  for (const source of ["graveyard", "banished"] as const) {
+    it(`${source}: devolve somente a carta escolhida à mão e revela seu rosto`, () => {
+      const first = card("Primeira"), chosen = card("Escolhida", "Effect Monster", { isFaceDown: true });
+      const original = state({ [source]: [first, chosen] });
+      const result = movePileCard(original, source, chosen.instanceId, "hand");
+      expect(result[source]).toEqual([first]);
+      expect(result.hand).toHaveLength(1);
+      expect(result.hand[0]).toMatchObject({ instanceId: chosen.instanceId, isFaceDown: false });
+      expect(original[source]).toEqual([first, chosen]);
+    });
+    it(`${source}: permite escolher uma zona e a posição de defesa`, () => {
+      const chosen = card("Escolhida");
+      const result = movePileCard(state({ [source]: [chosen] }), source, chosen.instanceId, "monster3", { position: "defense" });
+      expect(result[source]).toHaveLength(0);
+      expect(result.monster3).toMatchObject({ instanceId: chosen.instanceId, position: "defense", isFaceDown: false });
+    });
+    it(`${source}: preserva cartas quando a zona está ocupada ou é incompatível`, () => {
+      const chosen = card("Escolhida");
+      const original = state({ [source]: [chosen], monster3: card("Ocupante") });
+      expect(movePileCard(original, source, chosen.instanceId, "monster3")).toBe(original);
+      expect(movePileCard(original, source, chosen.instanceId, "spell3")).toBe(original);
+    });
+    it(`${source}: movimentação repetida com identidade antiga não duplica cartas`, () => {
+      const chosen = card("Escolhida");
+      const first = movePileCard(state({ [source]: [chosen] }), source, chosen.instanceId, "hand");
+      expect(movePileCard(first, source, chosen.instanceId, "hand")).toBe(first);
+      expect(first.hand).toHaveLength(1);
+    });
+    it(`${source}: devolve ao topo ou ao fundo sem perder as outras cartas`, () => {
+      const chosen = card("Escolhida"), existing = card("Deck");
+      const original = state({ [source]: [chosen], deck: [existing] });
+      expect(movePileCard(original, source, chosen.instanceId, "deck", { deckPosition: "top" }).deck).toEqual([
+        expect.objectContaining({ instanceId: chosen.instanceId }), existing,
+      ]);
+      expect(movePileCard(original, source, chosen.instanceId, "deck", { deckPosition: "bottom" }).deck).toEqual([
+        existing, expect.objectContaining({ instanceId: chosen.instanceId }),
+      ]);
+    });
+  }
+  it("enviar ao próprio cemitério não apaga a carta", () => {
+    const chosen = card("Escolhida");
+    const original = state({ graveyard: [chosen] });
+    expect(movePileCard(original, "graveyard", chosen.instanceId, "graveyard")).toBe(original);
+  });
+  it("banir uma carta já banida virada para baixo altera somente sua visibilidade", () => {
+    const chosen = card("Escolhida", "Effect Monster", { isFaceDown: false });
+    const result = movePileCard(state({ banished: [chosen] }), "banished", chosen.instanceId, "banished", { faceDown: true });
+    expect(result.banished).toHaveLength(1);
+    expect(result.banished[0]).toMatchObject({ instanceId: chosen.instanceId, isFaceDown: true });
+  });
+  it("move entre cemitério e banimento sem duplicar", () => {
+    const chosen = card("Escolhida");
+    const banned = movePileCard(state({ graveyard: [chosen] }), "graveyard", chosen.instanceId, "banished");
+    expect(banned.graveyard).toHaveLength(0);
+    const result = movePileCard(banned, "banished", chosen.instanceId, "graveyard");
+    expect(result.banished).toHaveLength(0);
+    expect(result.graveyard).toHaveLength(1);
+  });
+  it("força monstros Link em ataque ao retornar do cemitério", () => {
+    const chosen = card("Link", "Link Monster");
+    expect(movePileCard(state({ graveyard: [chosen] }), "graveyard", chosen.instanceId, "monster1", { position: "defense" }).monster1?.position).toBe("attack");
   });
 });
 
