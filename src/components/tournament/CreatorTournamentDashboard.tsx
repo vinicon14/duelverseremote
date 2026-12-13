@@ -31,7 +31,7 @@ interface MatchWithReports {
   reports: {
     reporter_id: string;
     reporter_username: string;
-    reported_result: string;
+    result: string;
     is_creator: boolean;
   }[];
 }
@@ -122,7 +122,7 @@ export const CreatorTournamentDashboard = ({
         const { data: reportsData } = await (supabase as any)
           .from('tournament_match_reports')
           .select(`
-            match_id, reporter_id, reported_result, is_creator, created_at
+            match_id, reporter_id, result, is_creator, created_at
           `)
           .in('match_id', matchIds);
 
@@ -209,7 +209,7 @@ export const CreatorTournamentDashboard = ({
     return pendingMatches.every(m => m.player1_reported && m.player2_reported);
   };
 
-  const handleSetResult = async (matchId: string, result: 'player1_win' | 'player2_win' | 'draw') => {
+  const handleSetResult = async (matchId: string, result: 'player1_win' | 'player2_win' | 'double_loss') => {
     try {
       const { data, error } = await (supabase as any)
         .rpc('set_match_result', {
@@ -221,7 +221,7 @@ export const CreatorTournamentDashboard = ({
       if (data && data.success === false) throw new Error(data.message);
 
       toast({
-        title: result === 'draw' ? "Empate registrado!" : "Resultado atualizado!",
+        title: result === 'double_loss' ? "Derrota dupla registrada!" : "Resultado atualizado!",
         description: "Os pontos do torneio foram recalculados automaticamente.",
       });
 
@@ -245,11 +245,11 @@ export const CreatorTournamentDashboard = ({
       return { text: "Nenhum reporte", color: "text-muted-foreground" };
     }
 
-    if (p1Report?.reported_result === p2Report?.reported_result) {
-      if (p1Report.reported_result === 'double_loss') {
-        return { text: "Ambos reportaram double loss", color: "text-yellow-500" };
+    if (p1Report?.result === p2Report?.result) {
+      if (p1Report.result === 'double_loss') {
+        return { text: "Ambos reportaram derrota dupla", color: "text-yellow-500" };
       }
-      if (p1Report.reported_result === 'player1_win' || p1Report.reported_result === 'player2_win') {
+      if (p1Report.result === 'win' || p1Report.result === 'loss') {
         return { text: "Reporte coerente!", color: "text-green-500" };
       }
     }
@@ -435,8 +435,8 @@ export const CreatorTournamentDashboard = ({
                     <div className="text-center text-sm">
                       <span className="text-muted-foreground">Resultado atual: </span>
                       <span className="font-medium">
-                        {match.player1_result === 'draw' || match.player2_result === 'draw'
-                          ? 'Empate'
+                        {match.player1_result === 'loss' && match.player2_result === 'loss'
+                          ? 'Derrota dupla'
                           : match.winner_id === match.player1_id
                             ? `${match.player1_username} venceu`
                             : match.winner_id === match.player2_id
@@ -476,10 +476,10 @@ export const CreatorTournamentDashboard = ({
                         <Button
                           variant="outline"
                           className="flex-1 min-w-[140px] border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10"
-                          onClick={() => handleSetResult(match.id, 'draw')}
+                          onClick={() => handleSetResult(match.id, 'double_loss')}
                         >
-                          <Handshake className="w-4 h-4 mr-2" />
-                          Empate
+                          <XCircle className="w-4 h-4 mr-2" />
+                          Derrota dupla
                         </Button>
                       </div>
                     </div>
@@ -497,14 +497,8 @@ export const CreatorTournamentDashboard = ({
                             className="flex items-center justify-between text-sm"
                           >
                             <span>{report.reporter_username}</span>
-                            <Badge variant={
-                              report.reported_result === 'double_loss' 
-                                ? 'destructive' 
-                                : 'default'
-                            }>
-                              {report.reported_result === 'double_loss' 
-                                ? 'Double Loss' 
-                                : 'Vitória'}
+                            <Badge variant={report.result === 'loss' ? 'destructive' : 'default'}>
+                              {report.result === 'loss' ? 'Derrota' : 'Vitória'}
                             </Badge>
                           </div>
                         ))}

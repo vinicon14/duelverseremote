@@ -32,6 +32,8 @@ import { MagicDuelViewer } from "@/components/duel/MagicDuelViewer";
 import { PokemonDuelViewer } from "@/components/duel/PokemonDuelViewer";
 import { WebRTCVideoCall, type VideoLayout, type WebRTCVideoCallHandle } from "@/components/duel/WebRTCVideoCall";
 import { useDuelDeck } from "@/hooks/useDuelDeck";
+import { useSavedDecks } from "@/hooks/useSavedDecks";
+import { DuelDeckSelector } from "@/components/duel/DuelDeckSelector";
 import { cleanupDuelDiscordMessages } from "@/utils/announceDuelRoom";
 import { useDuelPresence, useDuelCleanup } from "@/hooks/useDuelPresence";
 import { useSpectatorCount } from "@/hooks/useSpectatorCount";
@@ -93,6 +95,8 @@ const DuelRoom = () => {
   const [showDeckViewer, setShowDeckViewer] = useState(false);
   const [quickDrawSignal, setQuickDrawSignal] = useState(0);
   const { mainDeck, extraDeck, sideDeck, tokensDeck, importDeckFromYDK, loadDeckFromSaved, isLoading: isDeckLoading } = useDuelDeck();
+  const { savedDecks, isLoading: savedDecksLoading } = useSavedDecks(duel?.tcg_type || 'yugioh');
+  const [digitalDeckConfirmed, setDigitalDeckConfirmed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Judge reward timer - fetch judge_log and countdown
@@ -556,7 +560,7 @@ const DuelRoom = () => {
       const isPhoneViewport =
         typeof window !== 'undefined' && window.innerWidth < 768;
       const wantsToSpectate =
-        entryRole === 'spectate' || entryRole === 'judge' || (isPhoneViewport && !isAlreadyInDuel);
+        entryRole === 'spectate' || entryRole === 'judge' || isPhoneViewport;
 
       if (!isAlreadyInDuel && !wantsToSpectate) {
         // Try to join an open slot via secure RPC (atomic + validated server-side)
@@ -945,43 +949,17 @@ const DuelRoom = () => {
       return;
     }
 
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      navigate('/duels');
+      return;
+    }
+
     try {
-      const isCreator = currentUser.id === duel?.creator_id;
-      const isOpponent = currentUser.id === duel?.opponent_id;
-      const isSpectator = !isCreator && !isOpponent;
-
-      if (isSpectator) {
-        console.log('[DuelRoom] Espectador saindo, partida continua');
-        navigate('/duels');
-        return;
-      }
-
-      if (isCreator) {
-        await supabase
-          .from('live_duels')
-          .delete()
-          .eq('id', id);
-        
-        toast({
-          title: t('duelRoom.toastRoomClosedTitle'),
-          description: t('duelRoom.toastRoomClosedDesc'),
-        });
-      } 
-      else if (isOpponent) {
-        await supabase
-          .from('live_duels')
-          .update({ 
-            opponent_id: null,
-            status: 'waiting'
-          })
-          .eq('id', id);
-        
-        toast({
-          title: t('duelRoom.toastYouLeftTitle'),
-          description: t('duelRoom.toastYouLeftDesc'),
-        });
-      }
-
+      const result = await leavePresence();
+      toast({
+        title: result?.room_deleted ? t('duelRoom.toastRoomClosedTitle') : t('duelRoom.toastYouLeftTitle'),
+        description: result?.room_deleted ? t('duelRoom.toastRoomClosedDesc') : t('duelRoom.toastYouLeftDesc'),
+      });
       navigate('/duels');
     } catch (error: any) {
       console.error('Erro ao sair:', error);
@@ -1146,14 +1124,20 @@ const DuelRoom = () => {
   const isPlayer2 = currentUser?.id === duel?.opponent_id;
   const isPlayer3 = currentUser?.id === (duel as any)?.player3_id;
   const isPlayer4 = currentUser?.id === (duel as any)?.player4_id;
-  const isParticipant = isPlayer1 || isPlayer2 || isPlayer3 || isPlayer4;
+  const isPhoneViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+  // Telefone é sempre espectador, inclusive para uma conta já presente num slot.
+  const isParticipant = !isPhoneViewport && (isPlayer1 || isPlayer2 || isPlayer3 || isPlayer4);
   const isSpectator = currentUser && !isParticipant;
   
   const currentUserPlayer: PlayerKey | null = 
     isPlayer1 ? 'player1' : isPlayer2 ? 'player2' : isPlayer3 ? 'player3' : isPlayer4 ? 'player4' : null;
 
-  // Hook para gerenciar presença e detecção de desconexão
-  useDuelPresence(id, currentUser?.id, isParticipant);
+  // Presença por aba/dispositivo, incluindo espectadores e juízes.
+  const { leavePresence } = useDuelPresence(
+    id,
+    currentUser?.id,
+    isJudge ? 'judge' : isParticipant ? 'participant' : 'spectator',
+  );
 
   // Contador de espectadores ao vivo
   const liveSpectators = useSpectatorCount(id, currentUser?.id, isSpectator);
@@ -1255,18 +1239,32 @@ const DuelRoom = () => {
   // Auto-disable camera when deck opens, re-enable when it closes
   useEffect(() => {
     if (!webrtcRef.current) return;
+    if (duel?.duel_mode === 'digital') {
+      webrtcRef.current.setVideoEnabled(false);
+      return;
+    }
     if (myDeckIsOpen && !mobileDigitalArenaOpen) {
       webrtcRef.current.setVideoEnabled(false);
     } else {
       webrtcRef.current.setVideoEnabled(true);
     }
-  }, [myDeckIsOpen, mobileDigitalArenaOpen]);
+  }, [myDeckIsOpen, mobileDigitalArenaOpen, duel?.duel_mode]);
 
   return (
     <div className="min-h-screen bg-transparent">
       <NoMonetagAds />
       {!hideControls && <Navbar />}
       
+      <DuelDeckSelector
+        open={!!duel && duel.duel_mode === 'digital' && !!isParticipant && !digitalDeckConfirmed}
+        decks={savedDecks}
+        loading={savedDecksLoading}
+        onConfirm={(deck) => {
+          loadDeckFromSaved(deck.main_deck, deck.extra_deck, deck.tokens_deck, deck.side_deck);
+          setDigitalDeckConfirmed(true);
+          setShowDeckViewer(true);
+        }}
+      />
       <main className="px-2 sm:px-4 pt-16 sm:pt-20 pb-2 sm:pb-4">
         <div className="h-[calc(100vh-80px)] sm:h-[calc(100vh-100px)] relative">
           {/* Video Call - WebRTC nativo com deck overlays integrados */}
@@ -1280,7 +1278,7 @@ const DuelRoom = () => {
                 className="w-full h-full absolute inset-0"
                 layout={videoLayout}
                 maxPlayers={(duel as any)?.max_players || 2}
-                isSpectator={!!isSpectator}
+                isSpectator={!!isSpectator || duel?.duel_mode === 'digital'}
                 audioBroadcastOnly={!!isJudge}
                 creatorId={duel?.creator_id}
                 playerIds={[

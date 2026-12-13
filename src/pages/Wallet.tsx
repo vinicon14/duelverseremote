@@ -47,12 +47,12 @@ export default function Wallet() {
           <div>
             <h1 className="text-3xl font-bold gradient-text mb-1">{t("wallet.title", "Carteira")}</h1>
             <p className="text-sm sm:text-base text-muted-foreground">
-              {t("wallet.subtitle", "Gerencie DuelCoins, compras, itens, pedidos e histórico em um só lugar.")}
+              {t("wallet.subtitle", "Use DuelCoins no Pro e em torneios; consulte itens, pedidos e histórico.")}
             </p>
           </div>
-          <Button variant="outline" onClick={() => navigate("/marketplace")} className="w-full md:w-auto">
-            <ShoppingBag className="mr-2 h-4 w-4" />
-            {t("wallet.goMarketplace", "Ir ao Marketplace")}
+          <Button variant="outline" onClick={() => navigate("/go-pro")} className="w-full md:w-auto">
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Ver Duelverse Pro
           </Button>
         </div>
 

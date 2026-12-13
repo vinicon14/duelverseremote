@@ -13,7 +13,7 @@ import { trackEvent } from "@/utils/analytics";
 
 const KEY = "dv_pro_upsell_dismissed_at";
 const INTERVAL = 3 * 24 * 60 * 60 * 1000;
-const SHOW_ON = ["/duels", "/tournaments", "/marketplace", "/gallery", "/ranking", "/deck-builder", "/profile", "/wallet"];
+const SHOW_ON = ["/duels", "/tournaments", "/gallery", "/ranking", "/deck-builder", "/profile", "/wallet"];
 
 export function ProUpsellBanner() {
   const { t } = useTranslation();
@@ -64,8 +64,8 @@ export function ProUpsellBanner() {
       <div className="flex items-start gap-3">
         <Crown className="h-5 w-5 shrink-0 text-primary mt-0.5" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold">{t("pro.upsellTitle", "Jogue sem anúncios com o PRO")}</p>
-          <p className="text-xs text-muted-foreground">{t("pro.upsellText", "Veja os planos e ative na hora.")}</p>
+          <p className="text-sm font-semibold">{t("pro.upsellTitle", "Organize torneios com o PRO")}</p>
+          <p className="text-xs text-muted-foreground">{t("pro.upsellText", "Crie eventos, acompanhe inscritos e gerencie rodadas.")}</p>
           <Button asChild size="sm" className="mt-2 h-8" onClick={handleClick}>
             <Link to="/go-pro?src=toast_route">{t("pro.upsellCta", "Ver planos PRO")}</Link>
           </Button>

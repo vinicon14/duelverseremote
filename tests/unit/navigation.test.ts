@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { NAV_GROUPS, resolveLegacyRedirect } from "@/utils/navigation";
 
 describe("rotas legadas", () => {
-  it("leva /store ao marketplace com o filtro Oficial", () => {
-    expect(resolveLegacyRedirect("/store", "")).toBe("/marketplace?source=official");
+  it("leva as lojas antigas ao Pro, sem venda avulsa de cosméticos", () => {
+    expect(resolveLegacyRedirect("/store", "")).toBe("/go-pro");
+    expect(resolveLegacyRedirect("/marketplace", "?utm_source=mail")).toBe("/go-pro?utm_source=mail");
   });
 
   it("preserva UTMs e returnTo ao redirecionar", () => {
@@ -25,21 +26,22 @@ describe("rotas legadas", () => {
   });
 });
 
-describe("menu em cinco grupos", () => {
-  it("mantém os cinco grupos e todos os destinos antigos acessíveis", () => {
+describe("menu principal em quatro abas", () => {
+  it("usa Duelos, Torneios, Deckbuild e Amigos sem uma aba de loja", () => {
     expect(NAV_GROUPS.map((group) => group.id)).toEqual([
       "play",
       "tournaments",
       "deck",
-      "shop",
-      "community",
+      "friends",
     ]);
     const destinations = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.to));
     expect(destinations).toContain("/party");
     expect(destinations).toContain("/matchmaking");
-    expect(destinations).toContain("/marketplace");
-    expect(destinations).toContain("/wallet");
+    expect(destinations).toContain("/my-tournaments");
+    expect(destinations).toContain("/friends");
     expect(destinations).toContain("/ranking");
     expect(destinations).toContain("/ranking?tab=battlepass");
+    expect(destinations).not.toContain("/marketplace");
+    expect(destinations).not.toContain("/store");
   });
 });

@@ -142,14 +142,13 @@ describe("resolveMatchInvite (/m/:inviteId)", () => {
 });
 
 describe("navegação principal no celular", () => {
-  it("inclui Party e mantém cinco destinos principais", () => {
+  it("mantém Duelos, Torneios, Deckbuild e Amigos como os quatro destinos principais", () => {
     const items = createMobileNavItems((key) => key);
     expect(items.map((item) => item.to)).toEqual([
       "/duels",
-      "/party",
-      "/deck-builder",
       "/tournaments",
-      "/profile",
+      "/deck-builder",
+      "/friends",
     ]);
   });
 

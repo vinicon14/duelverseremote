@@ -164,6 +164,20 @@ serve(async (req) => {
       }
 
       await supabase.from('tournament_matches').insert(nextRoundMatches);
+      for (const bye of nextRoundMatches.filter(item => !item.player2_id && item.winner_id)) {
+        const { data: participant } = await supabase
+          .from('tournament_participants')
+          .select('wins, score')
+          .eq('tournament_id', match.tournament_id)
+          .eq('user_id', bye.winner_id)
+          .single();
+        if (participant) {
+          await supabase.from('tournament_participants').update({
+            wins: (participant.wins ?? 0) + 1,
+            score: (participant.score ?? 0) + 3,
+          }).eq('tournament_id', match.tournament_id).eq('user_id', bye.winner_id);
+        }
+      }
 
       // Update tournament current round
       await supabase

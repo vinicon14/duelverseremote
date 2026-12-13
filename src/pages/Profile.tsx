@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/Navbar";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
-import { Trophy, Swords, Star, Calendar, Video, Eye, Play, Sparkles, Loader2, Gift, CheckCircle2, Clapperboard, Target, Shield, Package } from "lucide-react";
+import { Trophy, Swords, Star, Calendar, Video, Eye, Play, Sparkles, Loader2, Gift, CheckCircle2, Clapperboard, Target, Shield, Layers } from "lucide-react";
 import { ChangeNicknameDialog } from "@/components/profile/ChangeNicknameDialog";
 import { TwoFactorSetup } from "@/components/TwoFactorSetup";
 import { AvatarUpload } from "@/components/AvatarUpload";
@@ -247,8 +247,8 @@ const Profile = () => {
   }, [paramUserId, activeTcg]);
 
   const stats = useMemo(() => {
-    const wins = tcgProfile?.wins || 0;
-    const losses = tcgProfile?.losses || 0;
+    const wins = profile?.wins || 0;
+    const losses = profile?.losses || 0;
     const total = wins + losses;
     return {
       totalGames: total,
@@ -258,7 +258,7 @@ const Profile = () => {
       points: tcgProfile?.points || 0,
       level: tcgProfile?.level || 1,
     };
-  }, [tcgProfile]);
+  }, [profile, tcgProfile]);
 
   const xp = useMemo(() => {
     const total = tcgProfile?.xp_total || 0;
@@ -488,6 +488,9 @@ const Profile = () => {
                       <span className="mx-auto md:mx-0 w-fit rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                         {getTcgDisplayName(tcgProfile?.tcg_type || activeTcg)}
                       </span>
+                      {profile?.account_type === 'pro' && (
+                        <span className="mx-auto md:mx-0 w-fit rounded-full border border-secondary/40 bg-secondary/15 px-3 py-1 text-xs font-semibold text-secondary">Duelverse Pro</span>
+                      )}
                     </div>
                     <p className="text-sm sm:text-base text-muted-foreground mb-4">
                       {profile?.bio || t('profile.duelist')}
@@ -512,9 +515,9 @@ const Profile = () => {
                         currentUsername={profile?.username}
                         onChanged={(username) => setProfile((prev: any) => ({ ...prev, username }))}
                       />
-                      <Button variant="outline" onClick={() => navigate('/wallet?tab=orders')} className="w-full sm:w-auto">
-                        <Package className="mr-2 h-4 w-4" />
-                        Meus pedidos
+                      <Button variant="outline" onClick={() => navigate('/deck-builder')} className="w-full sm:w-auto">
+                        <Layers className="mr-2 h-4 w-4" />
+                        Meus decks
                       </Button>
                       <Button onClick={() => navigate('/duels')} className="btn-mystic text-white">
                         <Swords className="mr-2 h-4 w-4" />

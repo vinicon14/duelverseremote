@@ -1,71 +1,70 @@
-/**
- * DuelVerse - Hook de Presença em Duelo
- * Desenvolvido por Vinícius
- * 
- * Gerencia a presença do usuário em uma sala de duelo.
- * Envia heartbeats para manter a conexão ativa e limpar salas órfãs.
- */
 import { useEffect, useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
-const HEARTBEAT_INTERVAL = 30000; // 30 seconds
+const HEARTBEAT_INTERVAL = 30_000;
+type PresenceRole = 'participant' | 'spectator' | 'judge';
 
-export const useDuelPresence = (duelId: string | undefined, userId: string | undefined, isParticipant: boolean) => {
-  const heartbeatInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+const newSessionId = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+/** Tracks each open tab/device independently; it never changes the duel timer. */
+export const useDuelPresence = (duelId: string | undefined, userId: string | undefined, role: PresenceRole) => {
+  const sessionIdRef = useRef(newSessionId());
+  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const leavePresence = useCallback(async () => {
+    if (!duelId || !userId) return null;
+    const { data, error } = await (supabase as any).rpc('duel_presence_leave', {
+      p_duel_id: duelId,
+      p_session_id: sessionIdRef.current,
+    });
+    if (error) console.error('[DuelPresence] Erro ao sair:', error);
+    return data ?? null;
+  }, [duelId, userId]);
 
   const updatePresence = useCallback(async () => {
-    if (!duelId || !userId || !isParticipant) return;
-
-    try {
-      // Just touch the duel to signal presence via updated_at or started_at
-      const { error } = await supabase
-        .from('live_duels')
-        .update({
-          is_timer_paused: false,
-        })
-        .eq('id', duelId);
-
-      if (error) {
-        console.error('[DuelPresence] Erro ao atualizar presença:', error);
-      }
-    } catch (err) {
-      console.error('[DuelPresence] Erro:', err);
-    }
-  }, [duelId, userId, isParticipant]);
+    if (!duelId || !userId) return;
+    const { error } = await (supabase as any).rpc('duel_presence_heartbeat', {
+      p_duel_id: duelId,
+      p_session_id: sessionIdRef.current,
+      p_role: role,
+    });
+    if (error) console.error('[DuelPresence] Erro ao atualizar presença:', error);
+  }, [duelId, userId, role]);
 
   useEffect(() => {
-    if (!duelId || !userId || !isParticipant) return;
-
+    if (!duelId || !userId) return;
+    if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
     updatePresence();
-
-    heartbeatInterval.current = setInterval(updatePresence, HEARTBEAT_INTERVAL);
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        updatePresence();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
+    const interval = setInterval(updatePresence, HEARTBEAT_INTERVAL);
+    const visible = () => document.visibilityState === 'visible' && updatePresence();
+    const pageHide = () => { void leavePresence(); };
+    document.addEventListener('visibilitychange', visible);
+    window.addEventListener('pagehide', pageHide);
 
     return () => {
-      if (heartbeatInterval.current) {
-        clearInterval(heartbeatInterval.current);
-      }
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', visible);
+      window.removeEventListener('pagehide', pageHide);
+      // StrictMode remounts cancel this delayed departure; real unmounts complete it.
+      leaveTimerRef.current = setTimeout(() => { void leavePresence(); }, 1500);
     };
-  }, [duelId, userId, isParticipant, updatePresence]);
+  }, [duelId, userId, role, updatePresence, leavePresence]);
 
-  return { updatePresence };
+  return { updatePresence, leavePresence, sessionId: sessionIdRef.current };
 };
 
-// Salas criadas permanecem abertas indefinidamente, exceto quando finalizadas.
-// A limpeza automática foi desativada a pedido do criador da plataforma.
 export const useDuelCleanup = (_duelId: string | undefined) => {
-  // no-op: salas vazias não são mais removidas automaticamente
+  // Lobby cleanup reconciles abandoned sessions; leaving the final occupant is immediate.
 };
 
 export const cleanupAllEmptyDuels = async () => {
-  // no-op: mantém todas as salas abertas até serem finalizadas manualmente
+  const { error } = await (supabase as any).rpc('cleanup_empty_duel_rooms');
+  if (error) {
+    console.error('[DuelPresence] Erro na limpeza de salas:', error);
+    return false;
+  }
   return true;
 };

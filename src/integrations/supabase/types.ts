@@ -708,6 +708,63 @@ export type Database = {
           },
         ]
       }
+      duel_room_occupants: {
+        Row: {
+          duel_id: string
+          last_seen: string
+          role: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          duel_id: string
+          last_seen?: string
+          role: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          duel_id?: string
+          last_seen?: string
+          role?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duel_room_occupants_duel_id_fkey"
+            columns: ["duel_id"]
+            isOneToOne: false
+            referencedRelation: "live_duels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duel_room_secrets: {
+        Row: {
+          duel_id: string
+          password: string
+        }
+        ComputedFields: never
+        Insert: {
+          duel_id: string
+          password: string
+        }
+        Update: {
+          duel_id?: string
+          password?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duel_room_secrets_duel_id_fkey"
+            columns: ["duel_id"]
+            isOneToOne: true
+            referencedRelation: "live_duels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       duelcoins_orders: {
         Row: {
           amount_brl: number
@@ -1221,6 +1278,7 @@ export type Database = {
           creator_id: string
           custom_counters: NonNullable<Json>
           discord_messages: NonNullable<Json>
+          duel_mode: string
           duration_minutes: number
           expires_at: string | null
           expiry_warned: boolean
@@ -1242,6 +1300,7 @@ export type Database = {
           player4_lp: number
           remaining_seconds: number | null
           room_name: string | null
+          server_format: string
           started_at: string | null
           status: Database["public"]["Enums"]["game_status"]
           tcg_type: string
@@ -1256,6 +1315,7 @@ export type Database = {
           creator_id: string
           custom_counters?: NonNullable<Json>
           discord_messages?: NonNullable<Json>
+          duel_mode?: string
           duration_minutes?: number
           expires_at?: string | null
           expiry_warned?: boolean
@@ -1277,6 +1337,7 @@ export type Database = {
           player4_lp?: number
           remaining_seconds?: number | null
           room_name?: string | null
+          server_format?: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["game_status"]
           tcg_type?: string
@@ -1290,6 +1351,7 @@ export type Database = {
           creator_id?: string
           custom_counters?: NonNullable<Json>
           discord_messages?: NonNullable<Json>
+          duel_mode?: string
           duration_minutes?: number
           expires_at?: string | null
           expiry_warned?: boolean
@@ -1311,6 +1373,7 @@ export type Database = {
           player4_lp?: number
           remaining_seconds?: number | null
           room_name?: string | null
+          server_format?: string
           started_at?: string | null
           status?: Database["public"]["Enums"]["game_status"]
           tcg_type?: string
@@ -2686,6 +2749,7 @@ export type Database = {
           entry_fee: number
           entry_type: string | null
           id: string
+          is_verified: boolean
           is_weekly: boolean | null
           max_participants: number
           min_participants: number | null
@@ -2714,6 +2778,7 @@ export type Database = {
           entry_fee?: number
           entry_type?: string | null
           id?: string
+          is_verified?: boolean
           is_weekly?: boolean | null
           max_participants: number
           min_participants?: number | null
@@ -2741,6 +2806,7 @@ export type Database = {
           entry_fee?: number
           entry_type?: string | null
           id?: string
+          is_verified?: boolean
           is_weekly?: boolean | null
           max_participants?: number
           min_participants?: number | null
@@ -3019,6 +3085,10 @@ export type Database = {
           total: number
         }[]
       }
+      admin_duelverse_overview: {
+        Args: { p_period?: string; p_server?: string }
+        Returns: Json
+      }
       admin_manage_duelcoins: {
         Args: {
           p_amount: number
@@ -3133,6 +3203,10 @@ export type Database = {
           new_total: number
         }[]
       }
+      cleanup_empty_duel_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       cleanup_empty_duels: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -3172,6 +3246,7 @@ export type Database = {
           p_prize_pool: number
           p_requires_decklist?: boolean
           p_start_date: string
+          p_tcg_type?: string
           p_tournament_type?: string
         }
         Returns: Json
@@ -3201,6 +3276,14 @@ export type Database = {
         Returns: boolean
       }
       delete_party_room: { Args: { _room_id: string }; Returns: undefined }
+      duel_presence_heartbeat: {
+        Args: { p_duel_id: string; p_role?: string; p_session_id: string }
+        Returns: Json
+      }
+      duel_presence_leave: {
+        Args: { p_duel_id: string; p_session_id: string }
+        Returns: Json
+      }
       email_queue_dispatch: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -3314,6 +3397,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      has_active_pro: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -3410,6 +3494,10 @@ export type Database = {
         Args: { p_from_round: number; p_tournament_id: string }
         Returns: Json
       }
+      register_tournament_participant: {
+        Args: { p_tournament_id: string }
+        Returns: Json
+      }
       review_verification_request: {
         Args: { _approve: boolean; _reason?: string; _request_id: string }
         Returns: Json
@@ -3460,6 +3548,10 @@ export type Database = {
           p_status: string
           p_tracking_code?: string
         }
+        Returns: Json
+      }
+      set_duel_room_password: {
+        Args: { p_duel_id: string; p_password: string }
         Returns: Json
       }
       set_match_result: {
@@ -3515,6 +3607,10 @@ export type Database = {
         }[]
       }
       validate_marketplace_coupon: { Args: { p_code: string }; Returns: Json }
+      verify_duel_room_password: {
+        Args: { p_duel_id: string; p_password: string }
+        Returns: boolean
+      }
       verify_party_room_password: {
         Args: { _password: string; _room_id: string }
         Returns: boolean

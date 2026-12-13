@@ -30,12 +30,25 @@ import { supabase } from '@/integrations/supabase/client';
 import { DuelFieldBoard, FieldState, FieldZoneType, GameCard } from './DuelFieldBoard';
 import { CardEffectModal } from './CardEffectModal';
 import { ZonePlacementModal } from './ZonePlacementModal';
+import { SmartPlacementModal } from './SmartPlacementModal';
+import { SmartCardContextMenu, type SmartCardAction } from './SmartCardContextMenu';
 import { ZoneViewerModal } from './ZoneViewerModal';
 import { FieldCardActionsModal } from './FieldCardActionsModal';
 import { SideDeckSwapModal } from './SideDeckSwapModal';
 import { ArenaEquipmentButton } from './ArenaEquipmentButton';
 import { useArenaEquipment } from '@/hooks/useArenaEquipment';
 import { useDraggable } from '@/hooks/useDraggable';
+import { toast } from 'sonner';
+import {
+  canUseZoneForCard,
+  moveFieldCard,
+  resolveExtraSummon,
+  reviveCardFromPile,
+  sendFieldCardToGraveyard,
+  toPublicCard,
+  type PileZone,
+  type SingleFieldZone,
+} from '@/utils/arenaSmartClick';
 
 interface DuelDeckViewerProps {
   isOpen: boolean;
@@ -216,6 +229,22 @@ export const DuelDeckViewer = ({
   /** InstanceIds of hand cards temporarily revealed to opponent/spectators. */
   const [revealedHandIds, setRevealedHandIds] = useState<string[]>([]);
   const [deckContextMenu, setDeckContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [smartSelection, setSmartSelection] = useState<{
+    card: GameCard;
+    source: 'hand' | 'field' | 'extraDeck';
+    zone?: SingleFieldZone;
+    materialIds: string[];
+  } | null>(null);
+  const [selectedMaterialIds, setSelectedMaterialIds] = useState<string[]>([]);
+  const [smartPlacementZone, setSmartPlacementZone] = useState<FieldZoneType | null>(null);
+  const [cardContextMenu, setCardContextMenu] = useState<{
+    card: GameCard;
+    source: 'hand' | 'field' | 'pile';
+    zone?: FieldZoneType;
+    index?: number;
+    x: number;
+    y: number;
+  } | null>(null);
   const revealTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const shuffleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -308,6 +337,24 @@ export const DuelDeckViewer = ({
   const broadcastState = useCallback(() => {
     const channel = broadcastChannelRef.current;
     if (!channel || !broadcastReadyRef.current || !currentUserId) return;
+
+    const serializePublicCard = (card: GameCard | null) => {
+      if (!card) return null;
+      const publicCard = toPublicCard(card, CARD_BACK_URL);
+      return {
+        id: publicCard.id,
+        name: publicCard.name,
+        image: publicCard.card_images?.[0]?.image_url_small || CARD_BACK_URL,
+        isFaceDown: publicCard.isFaceDown,
+        position: publicCard.position,
+        materials: publicCard.attachedCards?.length || 0,
+        atk: publicCard.atk,
+        def: publicCard.def,
+        desc: publicCard.desc,
+        type: publicCard.type,
+        race: publicCard.race,
+      };
+    };
     
     const getFieldCards = (): { id: number; name: string; image: string; isFaceDown?: boolean; position?: string; materials?: number; zone: string }[] => {
       const zones: FieldZoneType[] = [
@@ -318,17 +365,8 @@ export const DuelDeckViewer = ({
       
       return zones
         .map(zone => {
-          const card = fieldState[zone] as GameCard | null;
-          if (!card) return null;
-          return {
-            id: card.id,
-            name: card.isFaceDown ? 'Face-down Card' : card.name,
-            image: card.isFaceDown ? CARD_BACK_URL : card.card_images?.[0]?.image_url_small || '',
-            isFaceDown: card.isFaceDown,
-            position: card.position,
-            materials: card.attachedCards?.length || 0,
-            zone: zone
-          };
+          const card = serializePublicCard(fieldState[zone] as GameCard | null);
+          return card ? { ...card, zone } : null;
         })
         .filter((card): card is NonNullable<typeof card> => card !== null);
     };
@@ -363,44 +401,26 @@ export const DuelDeckViewer = ({
         field: getFieldCards(),
 
         monsterZones: {
-          monster1: fieldState.monster1 ? { id: fieldState.monster1.id, name: fieldState.monster1.isFaceDown ? 'Face-down' : fieldState.monster1.name, image: fieldState.monster1.isFaceDown ? CARD_BACK_URL : fieldState.monster1.card_images?.[0]?.image_url_small, isFaceDown: fieldState.monster1.isFaceDown, position: fieldState.monster1.position, materials: fieldState.monster1.attachedCards?.length || 0, atk: fieldState.monster1.atk, def: fieldState.monster1.def, desc: fieldState.monster1.desc, type: fieldState.monster1.type, race: fieldState.monster1.race } : null,
-          monster2: fieldState.monster2 ? { id: fieldState.monster2.id, name: fieldState.monster2.isFaceDown ? 'Face-down' : fieldState.monster2.name, image: fieldState.monster2.isFaceDown ? CARD_BACK_URL : fieldState.monster2.card_images?.[0]?.image_url_small, isFaceDown: fieldState.monster2.isFaceDown, position: fieldState.monster2.position, materials: fieldState.monster2.attachedCards?.length || 0, atk: fieldState.monster2.atk, def: fieldState.monster2.def, desc: fieldState.monster2.desc, type: fieldState.monster2.type, race: fieldState.monster2.race } : null,
-          monster3: fieldState.monster3 ? { id: fieldState.monster3.id, name: fieldState.monster3.isFaceDown ? 'Face-down' : fieldState.monster3.name, image: fieldState.monster3.isFaceDown ? CARD_BACK_URL : fieldState.monster3.card_images?.[0]?.image_url_small, isFaceDown: fieldState.monster3.isFaceDown, position: fieldState.monster3.position, materials: fieldState.monster3.attachedCards?.length || 0, atk: fieldState.monster3.atk, def: fieldState.monster3.def, desc: fieldState.monster3.desc, type: fieldState.monster3.type, race: fieldState.monster3.race } : null,
-          monster4: fieldState.monster4 ? { id: fieldState.monster4.id, name: fieldState.monster4.isFaceDown ? 'Face-down' : fieldState.monster4.name, image: fieldState.monster4.isFaceDown ? CARD_BACK_URL : fieldState.monster4.card_images?.[0]?.image_url_small, isFaceDown: fieldState.monster4.isFaceDown, position: fieldState.monster4.position, materials: fieldState.monster4.attachedCards?.length || 0, atk: fieldState.monster4.atk, def: fieldState.monster4.def, desc: fieldState.monster4.desc, type: fieldState.monster4.type, race: fieldState.monster4.race } : null,
-          monster5: fieldState.monster5 ? { id: fieldState.monster5.id, name: fieldState.monster5.isFaceDown ? 'Face-down' : fieldState.monster5.name, image: fieldState.monster5.isFaceDown ? CARD_BACK_URL : fieldState.monster5.card_images?.[0]?.image_url_small, isFaceDown: fieldState.monster5.isFaceDown, position: fieldState.monster5.position, materials: fieldState.monster5.attachedCards?.length || 0, atk: fieldState.monster5.atk, def: fieldState.monster5.def, desc: fieldState.monster5.desc, type: fieldState.monster5.type, race: fieldState.monster5.race } : null,
+          monster1: serializePublicCard(fieldState.monster1),
+          monster2: serializePublicCard(fieldState.monster2),
+          monster3: serializePublicCard(fieldState.monster3),
+          monster4: serializePublicCard(fieldState.monster4),
+          monster5: serializePublicCard(fieldState.monster5),
         },
         spellZones: {
-          spell1: fieldState.spell1 ? { id: fieldState.spell1.id, name: fieldState.spell1.isFaceDown ? 'Face-down' : fieldState.spell1.name, image: fieldState.spell1.isFaceDown ? CARD_BACK_URL : fieldState.spell1.card_images?.[0]?.image_url_small, isFaceDown: fieldState.spell1.isFaceDown, desc: fieldState.spell1.desc, type: fieldState.spell1.type, race: fieldState.spell1.race } : null,
-          spell2: fieldState.spell2 ? { id: fieldState.spell2.id, name: fieldState.spell2.isFaceDown ? 'Face-down' : fieldState.spell2.name, image: fieldState.spell2.isFaceDown ? CARD_BACK_URL : fieldState.spell2.card_images?.[0]?.image_url_small, isFaceDown: fieldState.spell2.isFaceDown, desc: fieldState.spell2.desc, type: fieldState.spell2.type, race: fieldState.spell2.race } : null,
-          spell3: fieldState.spell3 ? { id: fieldState.spell3.id, name: fieldState.spell3.isFaceDown ? 'Face-down' : fieldState.spell3.name, image: fieldState.spell3.isFaceDown ? CARD_BACK_URL : fieldState.spell3.card_images?.[0]?.image_url_small, isFaceDown: fieldState.spell3.isFaceDown, desc: fieldState.spell3.desc, type: fieldState.spell3.type, race: fieldState.spell3.race } : null,
-          spell4: fieldState.spell4 ? { id: fieldState.spell4.id, name: fieldState.spell4.isFaceDown ? 'Face-down' : fieldState.spell4.name, image: fieldState.spell4.isFaceDown ? CARD_BACK_URL : fieldState.spell4.card_images?.[0]?.image_url_small, isFaceDown: fieldState.spell4.isFaceDown, desc: fieldState.spell4.desc, type: fieldState.spell4.type, race: fieldState.spell4.race } : null,
-          spell5: fieldState.spell5 ? { id: fieldState.spell5.id, name: fieldState.spell5.isFaceDown ? 'Face-down' : fieldState.spell5.name, image: fieldState.spell5.isFaceDown ? CARD_BACK_URL : fieldState.spell5.card_images?.[0]?.image_url_small, isFaceDown: fieldState.spell5.isFaceDown, desc: fieldState.spell5.desc, type: fieldState.spell5.type, race: fieldState.spell5.race } : null,
+          spell1: serializePublicCard(fieldState.spell1),
+          spell2: serializePublicCard(fieldState.spell2),
+          spell3: serializePublicCard(fieldState.spell3),
+          spell4: serializePublicCard(fieldState.spell4),
+          spell5: serializePublicCard(fieldState.spell5),
         },
         extraMonsterZones: {
-          extraMonster1: fieldState.extraMonster1 ? { id: fieldState.extraMonster1.id, name: fieldState.extraMonster1.isFaceDown ? 'Face-down' : fieldState.extraMonster1.name, image: fieldState.extraMonster1.isFaceDown ? CARD_BACK_URL : fieldState.extraMonster1.card_images?.[0]?.image_url_small, materials: fieldState.extraMonster1.attachedCards?.length || 0, atk: fieldState.extraMonster1.atk, def: fieldState.extraMonster1.def, desc: fieldState.extraMonster1.desc, type: fieldState.extraMonster1.type, race: fieldState.extraMonster1.race } : null,
-          extraMonster2: fieldState.extraMonster2 ? { id: fieldState.extraMonster2.id, name: fieldState.extraMonster2.isFaceDown ? 'Face-down' : fieldState.extraMonster2.name, image: fieldState.extraMonster2.isFaceDown ? CARD_BACK_URL : fieldState.extraMonster2.card_images?.[0]?.image_url_small, materials: fieldState.extraMonster2.attachedCards?.length || 0, atk: fieldState.extraMonster2.atk, def: fieldState.extraMonster2.def, desc: fieldState.extraMonster2.desc, type: fieldState.extraMonster2.type, race: fieldState.extraMonster2.race } : null,
+          extraMonster1: serializePublicCard(fieldState.extraMonster1),
+          extraMonster2: serializePublicCard(fieldState.extraMonster2),
         },
-        fieldSpell: fieldState.fieldSpell ? { id: fieldState.fieldSpell.id, name: fieldState.fieldSpell.isFaceDown ? 'Face-down' : fieldState.fieldSpell.name, image: fieldState.fieldSpell.isFaceDown ? CARD_BACK_URL : fieldState.fieldSpell.card_images?.[0]?.image_url_small, isFaceDown: fieldState.fieldSpell.isFaceDown, desc: fieldState.fieldSpell.desc, type: fieldState.fieldSpell.type, race: fieldState.fieldSpell.race } : null,
-        graveyard: fieldState.graveyard.map(c => ({ 
-          id: c.id, 
-          name: c.name, 
-          image: c.card_images?.[0]?.image_url_small,
-          atk: c.atk,
-          def: c.def,
-          desc: c.desc,
-          type: c.type,
-          race: c.race,
-        })),
-        banished: fieldState.banished.map(c => ({ 
-          id: c.id, 
-          name: c.name, 
-          image: c.card_images?.[0]?.image_url_small,
-          atk: c.atk,
-          def: c.def,
-          desc: c.desc,
-          type: c.type,
-          race: c.race,
-        })),
+        fieldSpell: serializePublicCard(fieldState.fieldSpell),
+        graveyard: fieldState.graveyard.map(serializePublicCard),
+        banished: fieldState.banished.map(serializePublicCard),
         deckCount: fieldState.deck.length,
         extraCount: fieldState.extraDeck.length,
         playmatUrl: equippedPlaymatUrl,
@@ -443,9 +463,8 @@ export const DuelDeckViewer = ({
         }
       });
 
-      // The deck keeps exactly the order defined in the Deck Builder list.
-      // No automatic shuffle — shuffling is a manual (or effect-driven) action.
-      const orderedDeck = expandedDeck;
+      // Duelverse 2.0 starts each digital duel with a shuffled Main Deck.
+      const orderedDeck = shuffleArray(expandedDeck);
 
       // Rush Duel: opening hand of 5 cards drawn from the top.
       let openingHand: GameCard[] = [];
@@ -658,12 +677,29 @@ export const DuelDeckViewer = ({
     setPlacementModal({ open: false, card: null });
   }, [placementModal.card]);
 
+  const clearSmartClick = useCallback(() => {
+    setSmartSelection(null);
+    setSelectedMaterialIds([]);
+    setSmartPlacementZone(null);
+  }, []);
+
   const handleZoneClick = useCallback((zone: FieldZoneType) => {
-    // Open zone viewer for pile zones
     if (['graveyard', 'banished', 'extraDeck', 'deck', 'sideDeck'].includes(zone)) {
       setViewerModal({ open: true, zone });
+      return;
     }
-  }, []);
+    if (!smartSelection) return;
+    if (!canUseZoneForCard(smartSelection.card, zone)) {
+      toast.error('Essa carta não pode ser colocada nessa zona.');
+      return;
+    }
+    if (smartSelection.source === 'field' && smartSelection.zone) {
+      setFieldState(prev => moveFieldCard(prev, smartSelection.zone as SingleFieldZone, zone));
+      clearSmartClick();
+      return;
+    }
+    setSmartPlacementZone(zone);
+  }, [smartSelection, clearSmartClick]);
 
   const handleCardOnFieldClick = useCallback((card: GameCard, zone: FieldZoneType) => {
     if (attachMode) {
@@ -703,10 +739,44 @@ export const DuelDeckViewer = ({
       return;
     }
     
-    setCardActionsModal({ open: true, card, zone });
-  }, [attachMode, fieldState]);
+    if (smartSelection?.source === 'extraDeck') {
+      if (canUseZoneForCard(smartSelection.card, zone)) setSmartPlacementZone(zone);
+      return;
+    }
+    if (smartSelection?.source === 'hand') {
+      toast.error('A zona está ocupada. Escolha uma zona livre.');
+      return;
+    }
+    if (smartSelection?.source === 'field') {
+      if (smartSelection.card.instanceId === card.instanceId) {
+        setCardActionsModal({ open: true, card, zone });
+        setSmartSelection(null);
+      } else if (isMonsterCard(smartSelection.card.type) && isMonsterCard(card.type)) {
+        const ids = [...new Set([...smartSelection.materialIds, smartSelection.card.instanceId, card.instanceId])];
+        setSelectedMaterialIds(ids);
+        setSmartSelection(null);
+        toast.success(`${ids.length} matérias selecionadas. Abra o Extra Deck e escolha a invocação.`);
+      } else {
+        setSmartSelection({ card, source: 'field', zone: zone as SingleFieldZone, materialIds: [] });
+      }
+      return;
+    }
+    if (selectedMaterialIds.length > 0 && isMonsterCard(card.type)) {
+      setSelectedMaterialIds(ids => ids.includes(card.instanceId) ? ids.filter(id => id !== card.instanceId) : [...ids, card.instanceId]);
+      return;
+    }
+    setSmartSelection({ card, source: 'field', zone: zone as SingleFieldZone, materialIds: [] });
+  }, [attachMode, fieldState, smartSelection, selectedMaterialIds]);
 
   const handleCardDrop = useCallback((zone: FieldZoneType, card: GameCard & { sourceZone?: FieldZoneType | 'hand' }) => {
+    const sourceZone = card.sourceZone;
+    const singleCardZones = ['monster1', 'monster2', 'monster3', 'monster4', 'monster5',
+      'spell1', 'spell2', 'spell3', 'spell4', 'spell5', 'extraMonster1', 'extraMonster2', 'fieldSpell'];
+    if (sourceZone && singleCardZones.includes(sourceZone)) {
+      setFieldState(prev => moveFieldCard(prev, sourceZone as SingleFieldZone, zone));
+      return;
+    }
+
     // Handle dropped card from drag and drop
     setFieldState(prev => {
       const sourceZone = card.sourceZone;
@@ -789,8 +859,15 @@ export const DuelDeckViewer = ({
         return;
       }
       
+      const sourceZone = card.sourceZone;
+      const singleCardZones = ['monster1', 'monster2', 'monster3', 'monster4', 'monster5',
+        'spell1', 'spell2', 'spell3', 'spell4', 'spell5', 'extraMonster1', 'extraMonster2', 'fieldSpell'];
+      if (sourceZone && singleCardZones.includes(sourceZone)) {
+        setFieldState(prev => moveFieldCard(prev, sourceZone as SingleFieldZone, 'hand'));
+        return;
+      }
+
       setFieldState(prev => {
-        const sourceZone = card.sourceZone;
         const newState = { ...prev };
 
         // Remove from source zone
@@ -829,10 +906,46 @@ export const DuelDeckViewer = ({
   }, []);
 
   const handleHandCardClick = useCallback((card: GameCard) => {
-    // Open effect modal for hand cards (click shows effect)
-    setSelectedEffectCard(card);
-    setEffectModalOpen(true);
-  }, []);
+    if (smartSelection?.source === 'hand' && smartSelection.card.instanceId === card.instanceId) {
+      setSelectedEffectCard(card);
+      setEffectModalOpen(true);
+      setSmartSelection(null);
+      return;
+    }
+    setSelectedMaterialIds([]);
+    setSmartSelection({ card, source: 'hand', materialIds: [] });
+  }, [smartSelection]);
+
+  const handleSmartPlacement = useCallback((faceDown: boolean, position: 'attack' | 'defense') => {
+    if (!smartSelection || !smartPlacementZone) return;
+    if (smartSelection.source === 'hand') {
+      setFieldState(prev => {
+        if (prev[smartPlacementZone as SingleFieldZone]) return prev;
+        const sourceCard = prev.hand.find(item => item.instanceId === smartSelection.card.instanceId);
+        if (!sourceCard) return prev;
+        const pendulumScale = sourceCard.type.toLowerCase().includes('pendulum') && ['spell1', 'spell5'].includes(smartPlacementZone);
+        return {
+          ...prev,
+          hand: prev.hand.filter(item => item.instanceId !== sourceCard.instanceId),
+          [smartPlacementZone]: { ...sourceCard, isFaceDown: pendulumScale ? false : faceDown, position },
+        };
+      });
+    } else if (smartSelection.source === 'extraDeck') {
+      const next = resolveExtraSummon(
+        fieldState,
+        smartSelection.card.instanceId,
+        smartPlacementZone as SingleFieldZone,
+        smartSelection.materialIds,
+        position,
+      );
+      if (next === fieldState) {
+        toast.error('Confira as matérias e a zona escolhida. Nenhuma carta foi movida.');
+        return;
+      }
+      setFieldState(next);
+    }
+    clearSmartClick();
+  }, [smartSelection, smartPlacementZone, fieldState, clearSmartClick]);
 
   const finishMobileHandDrag = useCallback((clientX: number, clientY: number) => {
     const drag = mobileDragRef.current;
@@ -955,12 +1068,7 @@ export const DuelDeckViewer = ({
           break;
         }
         case 'toGraveyard': {
-          const materials = card.attachedCards || [];
-          updates = { 
-            [zone]: null, 
-            graveyard: [...prev.graveyard, { ...card, isFaceDown: false, attachedCards: undefined }, ...materials]
-          };
-          break;
+          return sendFieldCardToGraveyard(prev, zone as SingleFieldZone);
         }
         case 'toBanished': {
           const materials = card.attachedCards || [];
@@ -1081,6 +1189,17 @@ export const DuelDeckViewer = ({
     const zone = viewerModal.zone;
     if (!zone) return;
 
+    if (action === 'toField') {
+      const result = reviveCardFromPile(fieldState, zone as PileZone, card.instanceId);
+      if (!result.moved) {
+        toast.error('Não há uma zona compatível livre. A carta permaneceu no lugar.');
+        return;
+      }
+      setFieldState(result.state);
+      setViewerModal({ open: false, zone: null });
+      return;
+    }
+
     setFieldState(prev => {
       const newState = { ...prev };
       const sourceArray = [...(prev[zone as keyof FieldState] as GameCard[])];
@@ -1127,7 +1246,81 @@ export const DuelDeckViewer = ({
 
       return newState;
     });
-  }, [viewerModal.zone, revealHandCard]);
+  }, [viewerModal.zone, revealHandCard, fieldState]);
+
+  const handleSmartCardAction = useCallback((action: SmartCardAction) => {
+    const context = cardContextMenu;
+    if (!context) return;
+    const { card, source, zone } = context;
+
+    if (action === 'details') {
+      setSelectedEffectCard(card);
+      setEffectModalOpen(true);
+      setCardContextMenu(null);
+      return;
+    }
+    if (action === 'reveal' && source === 'hand') {
+      revealHandCard(card.instanceId);
+      setCardContextMenu(null);
+      return;
+    }
+    if (source === 'pile' && zone) {
+      const actionMap: Partial<Record<SmartCardAction, string>> = {
+        graveyard: 'toGY', banish: 'toBanished', hand: 'toHand', topDeck: 'toTop', bottomDeck: 'toBottom',
+      };
+      if (action === 'banishDown') {
+        setFieldState(prev => ({
+          ...prev,
+          [zone]: (prev[zone as PileZone] as GameCard[]).filter(item => item.instanceId !== card.instanceId),
+          banished: [...prev.banished, { ...card, isFaceDown: true }],
+        }));
+      } else if (actionMap[action]) {
+        handleZoneViewerAction(actionMap[action], card, context.index ?? 0);
+      }
+      setCardContextMenu(null);
+      return;
+    }
+
+    setFieldState(prev => {
+      if (source === 'field' && zone) {
+        const fieldZone = zone as SingleFieldZone;
+        if (action === 'addCounter' || action === 'removeCounter') {
+          const current = prev[fieldZone];
+          if (!current) return prev;
+          const counters = Math.max(0, (current.counters ?? 0) + (action === 'addCounter' ? 1 : -1));
+          return { ...prev, [fieldZone]: { ...current, counters } };
+        }
+        if (action === 'topDeck') {
+          const moved = moveFieldCard(prev, fieldZone, 'deck');
+          if (moved === prev) return prev;
+          const top = moved.deck[moved.deck.length - 1];
+          return { ...moved, deck: [top, ...moved.deck.slice(0, -1)] };
+        }
+        const destination = action === 'graveyard' ? 'graveyard'
+          : action === 'banish' || action === 'banishDown' ? 'banished'
+          : action === 'hand' ? 'hand'
+          : action === 'bottomDeck' ? 'deck' : null;
+        if (!destination) return prev;
+        const moved = moveFieldCard(prev, fieldZone, destination);
+        if (action === 'banishDown' && moved !== prev) {
+          moved.banished = moved.banished.map((item, index) => index === moved.banished.length - 1 ? { ...item, isFaceDown: true } : item);
+        }
+        return moved;
+      }
+
+      const current = prev.hand.find(item => item.instanceId === card.instanceId);
+      if (!current) return prev;
+      const next = { ...prev, hand: prev.hand.filter(item => item.instanceId !== current.instanceId) };
+      if (action === 'graveyard') next.graveyard = [...next.graveyard, { ...current, isFaceDown: false }];
+      else if (action === 'banish' || action === 'banishDown') next.banished = [...next.banished, { ...current, isFaceDown: action === 'banishDown' }];
+      else if (action === 'topDeck') next.deck = [{ ...current, isFaceDown: false }, ...next.deck];
+      else if (action === 'bottomDeck') next.deck = [...next.deck, { ...current, isFaceDown: false }];
+      else return prev;
+      return next;
+    });
+    clearSmartClick();
+    setCardContextMenu(null);
+  }, [cardContextMenu, clearSmartClick, handleZoneViewerAction, revealHandCard]);
 
   // Calculate total cards
   const totalMainDeck = deck.reduce((acc, c) => acc + c.quantity, 0);
@@ -1163,33 +1356,6 @@ export const DuelDeckViewer = ({
           </Badge>
           <div className="ml-auto flex items-center gap-1">
             <ArenaEquipmentButton />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={() => setShowSearch(!showSearch)}
-              title="Buscar carta"
-            >
-              <Search className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={shuffleDeck}
-              title="Embaralhar"
-            >
-              <Shuffle className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={returnAllToDeck}
-              title="Resetar campo"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </Button>
           </div>
         </div>
 
@@ -1220,6 +1386,9 @@ export const DuelDeckViewer = ({
             shufflingDeck={isShuffling}
 
             onCardClick={handleCardOnFieldClick}
+            onCardContextMenu={(card, zone, e) => setCardContextMenu({ card, source: 'field', zone, x: e.clientX, y: e.clientY })}
+            selectedCardIds={[...selectedMaterialIds, ...(smartSelection ? [smartSelection.card.instanceId] : [])]}
+            onZoneContextMenu={(zone, e) => zone === 'deck' && setDeckContextMenu({ x: e.clientX, y: e.clientY })}
             onCardDrop={handleCardDrop}
             isFullscreen={false}
             playmatUrl={equippedPlaymatUrl}
@@ -1263,17 +1432,11 @@ export const DuelDeckViewer = ({
                   "relative h-full min-w-0 touch-none rounded-sm focus:outline-none focus:ring-2 focus:ring-primary",
                   mobileDrag?.card.instanceId === card.instanceId && "opacity-40"
                 )}
-                draggable={!mobileArenaMode}
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('application/json', JSON.stringify({ ...card, sourceZone: 'hand' }));
-                  e.dataTransfer.effectAllowed = 'move';
-                }}
-                onPointerDown={(e) => beginMobileHandDrag(card, e)}
-                onPointerMove={moveMobileHandDrag}
-                onPointerUp={endMobileHandDrag}
-                onPointerCancel={() => setMobileDrag(null)}
-                onClick={() => {
-                  if (!mobileArenaMode) handleHandCardClick(card);
+                draggable={false}
+                onClick={() => handleHandCardClick(card)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  setCardContextMenu({ card, source: 'hand', x: e.clientX, y: e.clientY });
                 }}
                 title={card.name}
               >
@@ -1288,39 +1451,9 @@ export const DuelDeckViewer = ({
           </div>
         </div>
 
-        <div className="h-9 shrink-0 grid grid-cols-5 gap-1">
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-9 px-1 text-[9px] gap-1"
-            onClick={drawCard}
-            disabled={fieldState.deck.length === 0}
-            title="Comprar card"
-            aria-label="Comprar card"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Comprar
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-9 px-1 text-[10px] gap-1"
-            onClick={isRushDuel ? drawUpToFive : () => drawMultiple(5)}
-            disabled={fieldState.deck.length === 0 || (isRushDuel && fieldState.hand.length >= 5)}
-          >
-            <Hand className="h-3.5 w-3.5" />
-            {isRushDuel ? "5" : "+5"}
-          </Button>
-          <Button size="sm" variant="outline" className="h-9 px-1 text-[10px]" onClick={() => setViewerModal({ open: true, zone: 'deck' })}>
-            <Layers className="h-3.5 w-3.5" />
-          </Button>
-          <Button size="sm" variant="outline" className="h-9 px-1 text-[10px]" onClick={() => setViewerModal({ open: true, zone: 'graveyard' })}>
-            <Ban className="h-3.5 w-3.5 text-orange-500" />
-          </Button>
-          <Button size="sm" variant="outline" className="h-9 px-1 text-[10px]" onClick={() => setViewerModal({ open: true, zone: 'banished' })}>
-            <Zap className="h-3.5 w-3.5 text-purple-500" />
-          </Button>
-        </div>
+        <p className="shrink-0 text-center text-[10px] text-muted-foreground">
+          Toque na carta e depois na zona. Ações do Deck ficam no próprio monte.
+        </p>
       </div>
     );
   };
@@ -1426,6 +1559,19 @@ export const DuelDeckViewer = ({
               </div>
             )}
 
+            {(smartSelection || selectedMaterialIds.length > 0) && (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-primary/30 bg-primary/10 p-2">
+                <span className="text-xs">
+                  {smartSelection?.source === 'extraDeck'
+                    ? `Invocar ${smartSelection.card.name}: clique na zona de destino`
+                    : selectedMaterialIds.length > 0
+                      ? `${selectedMaterialIds.length} matérias selecionadas: abra o Extra Deck`
+                      : `${smartSelection?.card.name}: clique na zona de destino`}
+                </span>
+                <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={clearSmartClick}>Cancelar</Button>
+              </div>
+            )}
+
             {/* Attach mode banner */}
             {attachMode && (
               <div className="bg-blue-500/20 border-b border-blue-500 p-2 flex items-center justify-between flex-shrink-0">
@@ -1489,33 +1635,6 @@ export const DuelDeckViewer = ({
                           <ArrowLeftRight className="h-3 w-3" />
                         </Button>
                       )}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={() => setShowSearch(!showSearch)}
-                        title="Buscar Carta"
-                      >
-                        <Search className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={shuffleDeck}
-                        title="Embaralhar"
-                      >
-                        <Shuffle className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={returnAllToDeck}
-                        title="Resetar"
-                      >
-                        <RotateCcw className="h-3 w-3" />
-                      </Button>
                     </div>
                   </div>
 
@@ -1539,28 +1658,9 @@ export const DuelDeckViewer = ({
                     </div>
                   )}
 
-                  {/* Draw Buttons */}
-                  <div className="flex gap-1">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 h-7 text-xs"
-                      onClick={drawCard}
-                      disabled={fieldState.deck.length === 0}
-                    >
-                      Comprar 1
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 h-7 text-xs"
-                      onClick={isRushDuel ? drawUpToFive : () => drawMultiple(5)}
-                      disabled={fieldState.deck.length === 0 || (isRushDuel && fieldState.hand.length >= 5)}
-                      title={isRushDuel ? 'Comprar até ter 5 cartas na mão (regra Rush Duel)' : 'Comprar 5 cartas'}
-                    >
-                      {isRushDuel ? 'Comprar até 5' : 'Comprar 5'}
-                    </Button>
-                  </div>
+                  <p className="text-center text-[11px] text-muted-foreground">
+                    Smart Click: selecione uma carta e clique na zona. Botão direito abre mais ações.
+                  </p>
 
                   {/* Hand Zone - Droppable */}
                   <div 
@@ -1580,7 +1680,7 @@ export const DuelDeckViewer = ({
                     <div className="flex items-center gap-1 mb-2">
                       <Hand className="h-3 w-3 text-green-500" />
                       <span className="text-xs font-medium">Mão</span>
-                      <span className="text-[9px] text-muted-foreground ml-1">(arraste cartas aqui)</span>
+                      <span className="text-[9px] text-muted-foreground ml-1">(clique para selecionar)</span>
                       <Badge variant="secondary" className="text-[10px] h-4 px-1 ml-auto">
                         {fieldState.hand.length}
                       </Badge>
@@ -1589,13 +1689,16 @@ export const DuelDeckViewer = ({
                       {fieldState.hand.map((card) => (
                         <div
                           key={card.instanceId}
-                          className="relative group cursor-grab active:cursor-grabbing"
-                          draggable
-                          onDragStart={(e) => {
-                            e.dataTransfer.setData('application/json', JSON.stringify({ ...card, sourceZone: 'hand' }));
-                            e.dataTransfer.effectAllowed = 'move';
-                          }}
+                          className={cn(
+                            "relative group cursor-pointer rounded-sm",
+                            smartSelection?.card.instanceId === card.instanceId && "ring-2 ring-primary"
+                          )}
+                          draggable={false}
                           onClick={() => handleHandCardClick(card)}
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            setCardContextMenu({ card, source: 'hand', x: e.clientX, y: e.clientY });
+                          }}
                         >
                           <div className="absolute top-0 left-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
                             <GripVertical className="h-3 w-3 text-white drop-shadow-lg" />
@@ -1610,7 +1713,7 @@ export const DuelDeckViewer = ({
                       ))}
                       {fieldState.hand.length === 0 && (
                         <p className="text-xs text-muted-foreground w-full text-center py-4">
-                          Arraste cartas do campo ou clique em "Comprar"
+                          Compre pelo menu do Deck ou traga cartas de outras zonas
                         </p>
                       )}
                     </div>
@@ -1636,6 +1739,15 @@ export const DuelDeckViewer = ({
         )}
       </div>
 
+      <SmartPlacementModal
+        open={!!smartPlacementZone && !!smartSelection}
+        card={smartSelection?.source === 'hand' || smartSelection?.source === 'extraDeck' ? smartSelection.card : null}
+        source={smartSelection?.source === 'hand' || smartSelection?.source === 'extraDeck' ? smartSelection.source : null}
+        zone={smartPlacementZone}
+        onClose={() => setSmartPlacementZone(null)}
+        onPlace={handleSmartPlacement}
+      />
+
       {/* Placement Modal */}
       <ZonePlacementModal
         open={placementModal.open}
@@ -1655,14 +1767,27 @@ export const DuelDeckViewer = ({
             ? (fieldState[viewerModal.zone as keyof FieldState] as GameCard[]) || []
             : []
         }
-        onCardClick={(card, idx) => handleZoneViewerAction('toHand', card, idx)}
+        onCardClick={(card, idx) => {
+          if (viewerModal.zone === 'extraDeck' && selectedMaterialIds.length > 0) {
+            setSmartSelection({ card, source: 'extraDeck', materialIds: selectedMaterialIds });
+            setViewerModal({ open: false, zone: null });
+            toast.success('Agora clique na Zona de Monstro de destino.');
+            return;
+          }
+          handleZoneViewerAction('toHand', card, idx);
+        }}
+        onCardContextMenu={(card, idx, e) => {
+          if (!viewerModal.zone) return;
+          e.preventDefault();
+          setCardContextMenu({ card, source: 'pile', zone: viewerModal.zone as FieldZoneType, index: idx, x: e.clientX, y: e.clientY });
+        }}
         onAddToHand={(card, idx) => handleZoneViewerAction('toHand', card, idx)}
         onSendToGY={(card, idx) => handleZoneViewerAction('toGY', card, idx)}
         onSendToBanished={(card, idx) => handleZoneViewerAction('toBanished', card, idx)}
         onReturnToTop={viewerModal.zone === 'deck' ? (card, idx) => handleZoneViewerAction('toTop', card, idx) : undefined}
         onReturnToBottom={viewerModal.zone === 'deck' ? (card, idx) => handleZoneViewerAction('toBottom', card, idx) : undefined}
         onShuffle={viewerModal.zone === 'deck' ? shuffleDeck : undefined}
-        onDraw={undefined}
+        onDraw={drawCard}
         onInvokeToField={(card, idx) => handleZoneViewerAction('toField', card, idx)}
         hasXYZMonster={hasXYZOnField()}
         onAttachAsMaterial={(card, idx) => {
@@ -1740,6 +1865,31 @@ export const DuelDeckViewer = ({
         }}
       />
 
+
+      {cardContextMenu && (
+        <SmartCardContextMenu
+          {...cardContextMenu}
+          source={cardContextMenu.source}
+          onAction={handleSmartCardAction}
+          onClose={() => setCardContextMenu(null)}
+        />
+      )}
+
+      {deckContextMenu && (
+        <div
+          className="fixed z-[100] w-48 rounded-lg border border-border bg-card p-1.5 shadow-xl"
+          style={{ left: deckContextMenu.x, top: deckContextMenu.y }}
+          onMouseLeave={() => setDeckContextMenu(null)}
+        >
+          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => { drawCard(); setDeckContextMenu(null); }}>Comprar 1 carta</Button>
+          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => { isRushDuel ? drawUpToFive() : drawMultiple(5); setDeckContextMenu(null); }}>
+            {isRushDuel ? 'Comprar até 5' : 'Comprar 5 cartas'}
+          </Button>
+          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => { shuffleDeck(); setDeckContextMenu(null); }}>Embaralhar Deck</Button>
+          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => { setViewerModal({ open: true, zone: 'deck' }); setDeckContextMenu(null); }}>Visualizar Deck</Button>
+          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => { setShowSearch(true); setDeckContextMenu(null); }}>Buscar no Deck</Button>
+        </div>
+      )}
 
       {/* Side Deck Swap Modal */}
       <SideDeckSwapModal

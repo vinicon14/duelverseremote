@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { trackEvent } from "@/utils/analytics";
+import { useTcg } from "@/contexts/TcgContext";
 
 // Swiss tournament rounds calculation
 const getSwissRounds = (playerCount: number): number => {
@@ -31,6 +32,7 @@ const getSwissRounds = (playerCount: number): number => {
 const CreateTournament = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { activeTcg } = useTcg();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -71,6 +73,7 @@ const CreateTournament = () => {
         p_max_participants: maxParticipants,
         p_tournament_type: tournamentType,
         p_requires_decklist: requiresDecklist,
+        p_tcg_type: activeTcg,
       });
 
       if (error) throw error;

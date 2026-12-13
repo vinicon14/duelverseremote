@@ -96,7 +96,6 @@ const WeeklyTournaments = lazy(() => import("./pages/WeeklyTournaments"));
 const MyTournaments = lazy(() => import("./pages/MyTournaments"));
 const TournamentManager = lazy(() => import("./pages/TournamentManager"));
 const TransferHistory = lazy(() => import("./pages/TransferHistory"));
-const Marketplace = lazy(() => import("./pages/Marketplace"));
 const MyItems = lazy(() => import("./pages/MyItems"));
 const MyOrders = lazy(() => import("./pages/MyOrders"));
 const BuyDuelCoins = lazy(() => import("./pages/BuyDuelCoins"));
@@ -239,7 +238,7 @@ const RouterContent = ({ user }: { user: User | null }) => {
         <Route path="/friends" element={<Friends />} />
         <Route path="/chat/:friendId" element={<FriendChat />} />
         <Route path="/tournaments" element={<Tournaments />} />
-        <Route path="/create-tournament" element={<CreateTournament />} />
+        <Route path="/create-tournament" element={<ProRouteGuard><CreateTournament /></ProRouteGuard>} />
         <Route path="/tournaments/:id" element={<TournamentDetail />} />
         <Route path="/tournaments/:id/lobby" element={<TournamentLobby />} />
         <Route path="/matchmaking" element={<RequireDesktop featureName="O matchmaking"><Matchmaking /></RequireDesktop>} />
@@ -263,7 +262,7 @@ const RouterContent = ({ user }: { user: User | null }) => {
         <Route path="/my-tournaments" element={<MyTournaments />} />
         <Route path="/tournament-manager" element={<TournamentManager />} />
         <Route path="/transfer-history" element={<LegacyRedirect />} />
-        <Route path="/marketplace" element={<Marketplace />} />
+        <Route path="/marketplace" element={<LegacyRedirect />} />
         <Route path="/my-items" element={<LegacyRedirect />} />
         <Route path="/my-orders" element={<LegacyRedirect />} />
         <Route path="/buy-duelcoins" element={<LegacyRedirect />} />
@@ -280,8 +279,8 @@ const RouterContent = ({ user }: { user: User | null }) => {
         <Route path="/pro/news" element={<ProRouteGuard><News /></ProRouteGuard>} />
         <Route path="/pro/gallery" element={<ProRouteGuard><MatchGallery /></ProRouteGuard>} />
         <Route path="/pro/deck-builder" element={<ProRouteGuard><ActiveDeckBuilderRoute /></ProRouteGuard>} />
-        <Route path="/pro/duelcoins" element={<ProRouteGuard><DuelCoins /></ProRouteGuard>} />
-        <Route path="/pro/store" element={<ProRouteGuard><Store /></ProRouteGuard>} />
+        <Route path="/pro/duelcoins" element={<LegacyRedirect />} />
+        <Route path="/pro/store" element={<LegacyRedirect />} />
 
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />

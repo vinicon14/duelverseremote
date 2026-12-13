@@ -237,6 +237,15 @@ const TournamentDetail = () => {
 
     if (error) throw error;
 
+    for (const bye of matchesToCreate.filter(match => !match.player2_id && match.winner_id)) {
+      const participant = participants.find(item => item.user_id === bye.winner_id);
+      await supabase
+        .from('tournament_participants')
+        .update({ wins: (participant?.wins ?? 0) + 1, score: (participant?.score ?? 0) + 3 })
+        .eq('tournament_id', id)
+        .eq('user_id', bye.winner_id);
+    }
+
     // Atualizar total de rounds no torneio
     await supabase
       .from('tournaments')
@@ -342,7 +351,7 @@ const TournamentDetail = () => {
     }
   };
 
-  const creatorSetResult = async (matchId: string, result: 'player1_win' | 'player2_win' | 'draw') => {
+  const creatorSetResult = async (matchId: string, result: 'player1_win' | 'player2_win' | 'double_loss') => {
     if (!confirm('Definir este resultado? Os pontos do torneio serão recalculados.')) return;
     try {
       const { data, error } = await (supabase as any).rpc('set_match_result', {
@@ -352,7 +361,7 @@ const TournamentDetail = () => {
       if (error) throw error;
       if (data && data.success === false) throw new Error(data.message);
       toast({
-        title: result === 'draw' ? 'Empate registrado!' : 'Resultado atualizado!',
+        title: result === 'double_loss' ? 'Derrota dupla registrada!' : 'Resultado atualizado!',
         description: 'Os pontos do torneio foram recalculados.',
       });
       await fetchTournamentData();
@@ -1061,9 +1070,9 @@ const TournamentDetail = () => {
                                                   size="sm"
                                                   variant="outline"
                                                   className="text-xs border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 h-7"
-                                                  onClick={() => creatorSetResult(match.id, 'draw')}
+                                                  onClick={() => creatorSetResult(match.id, 'double_loss')}
                                                 >
-                                                  Empate
+                                                  Derrota dupla
                                                 </Button>
                                               </div>
                                             </div>
@@ -1107,7 +1116,7 @@ const TournamentDetail = () => {
                          <div className="flex-1">
                            <p className="font-medium">{participant.profiles?.username || 'Usuário'}</p>
                            <p className="text-xs text-muted-foreground">
-                             Pontos: {participant.score ?? 0} • V: {participant.wins ?? 0} D: {participant.losses ?? 0} E: {participant.draws ?? 0}
+                             Pontos: {participant.score ?? 0} • Vitórias: {participant.wins ?? 0} • Derrotas: {participant.losses ?? 0}
                            </p>
                          </div>
                         {participant.placement && (

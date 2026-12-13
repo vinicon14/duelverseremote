@@ -1,0 +1,174 @@
+import type { FieldState, FieldZoneType, GameCard } from "@/components/duel/DuelFieldBoard";
+
+export const MONSTER_ZONES = ["monster1", "monster2", "monster3", "monster4", "monster5"] as const;
+export const EXTRA_MONSTER_ZONES = ["extraMonster1", "extraMonster2"] as const;
+export const SPELL_TRAP_ZONES = ["spell1", "spell2", "spell3", "spell4", "spell5"] as const;
+export const SINGLE_FIELD_ZONES = [
+  ...MONSTER_ZONES,
+  ...EXTRA_MONSTER_ZONES,
+  ...SPELL_TRAP_ZONES,
+  "fieldSpell",
+] as const;
+
+export type SingleFieldZone = (typeof SINGLE_FIELD_ZONES)[number];
+export type PileZone = "graveyard" | "banished" | "extraDeck" | "deck" | "sideDeck";
+export type CardDestination = FieldZoneType | "hand";
+
+const isSingleFieldZone = (zone: CardDestination): zone is SingleFieldZone =>
+  (SINGLE_FIELD_ZONES as readonly string[]).includes(zone);
+
+const normalized = (value?: string) => value?.toLowerCase() ?? "";
+export const isSpell = (card: GameCard) => normalized(card.type).includes("spell") && !normalized(card.type).includes("trap");
+export const isTrap = (card: GameCard) => normalized(card.type).includes("trap");
+export const isMonster = (card: GameCard) => !isSpell(card) && !isTrap(card) && normalized(card.type).includes("monster");
+export const isExtraDeckCard = (card: GameCard) => ["fusion", "synchro", "xyz", "link"].some((type) => normalized(card.type).includes(type));
+export const isPendulum = (card: GameCard) => normalized(card.type).includes("pendulum");
+export const isFieldSpell = (card: GameCard) =>
+  normalized(card.type).includes("field") || normalized(card.race) === "field";
+
+export const canUseZoneForCard = (card: GameCard, zone: FieldZoneType): boolean => {
+  if (zone === "fieldSpell") return isSpell(card) && isFieldSpell(card);
+  if ((MONSTER_ZONES as readonly string[]).includes(zone)) return isMonster(card);
+  if ((EXTRA_MONSTER_ZONES as readonly string[]).includes(zone)) return isMonster(card) && isExtraDeckCard(card);
+  if ((SPELL_TRAP_ZONES as readonly string[]).includes(zone)) return isSpell(card) || isTrap(card);
+  return ["graveyard", "banished", "extraDeck", "deck", "sideDeck"].includes(zone);
+};
+
+const withoutSourceZone = (card: GameCard): GameCard => {
+  const clean = { ...card } as GameCard & { sourceZone?: string };
+  delete clean.sourceZone;
+  return clean;
+};
+
+const appendToPile = (state: FieldState, zone: PileZone, cards: GameCard[]) => {
+  state[zone] = [...state[zone], ...cards];
+};
+
+/** Moves a field card without losing it. Overlays survive field-to-field moves only. */
+export const moveFieldCard = (current: FieldState, source: SingleFieldZone, destination: CardDestination): FieldState => {
+  const sourceCard = current[source];
+  if (!sourceCard) return current;
+  if (isSingleFieldZone(destination) && current[destination]) return current;
+  if (source === destination) return current;
+
+  const next: FieldState = { ...current, [source]: null };
+  if (isSingleFieldZone(destination)) {
+    next[destination] = withoutSourceZone(sourceCard);
+    return next;
+  }
+
+  const materials = sourceCard.attachedCards ?? [];
+  const movedCard = { ...withoutSourceZone(sourceCard), attachedCards: undefined, isFaceDown: false };
+  if (materials.length) next.graveyard = [...next.graveyard, ...materials];
+
+  if (destination === "hand") next.hand = [...next.hand, movedCard];
+  else if (destination === "graveyard" && isPendulum(movedCard)) next.extraDeck = [...next.extraDeck, movedCard];
+  else appendToPile(next, destination, [movedCard]);
+  return next;
+};
+
+/** Pendulum cards destroyed on the field go face-up to Extra Deck; other cards go to GY. */
+export const sendFieldCardToGraveyard = (current: FieldState, source: SingleFieldZone): FieldState =>
+  moveFieldCard(current, source, "graveyard");
+
+const firstFreeRevivalZone = (card: GameCard, state: FieldState): SingleFieldZone | null => {
+  if (isMonster(card)) {
+    const main = MONSTER_ZONES.find((zone) => !state[zone]);
+    if (main) return main;
+    if (isExtraDeckCard(card)) return EXTRA_MONSTER_ZONES.find((zone) => !state[zone]) ?? null;
+    return null;
+  }
+  if (isFieldSpell(card)) return state.fieldSpell ? null : "fieldSpell";
+  if (isSpell(card) || isTrap(card)) return SPELL_TRAP_ZONES.find((zone) => !state[zone]) ?? null;
+  return null;
+};
+
+export interface ArenaMoveResult {
+  state: FieldState;
+  moved: boolean;
+  zone: SingleFieldZone | null;
+}
+
+/** Validates the destination before removing a pile card, preventing full-field card loss. */
+export const reviveCardFromPile = (current: FieldState, source: PileZone, instanceId: string): ArenaMoveResult => {
+  const index = current[source].findIndex((item) => item.instanceId === instanceId);
+  if (index < 0) return { state: current, moved: false, zone: null };
+  const sourceCard = current[source][index];
+  const zone = firstFreeRevivalZone(sourceCard, current);
+  if (!zone) return { state: current, moved: false, zone: null };
+
+  const next = { ...current, [source]: current[source].filter((item) => item.instanceId !== instanceId) } as FieldState;
+  next[zone] = { ...sourceCard, isFaceDown: false, position: "attack", attachedCards: undefined };
+  return { state: next, moved: true, zone };
+};
+
+/**
+ * Resolves a manual Extra Deck summon atomically. Xyz materials attach; other materials
+ * leave the field. A destination occupied by a selected material is valid.
+ */
+export const resolveExtraSummon = (
+  current: FieldState,
+  extraInstanceId: string,
+  destination: SingleFieldZone,
+  materialIds: string[],
+  requestedPosition: "attack" | "defense",
+): FieldState => {
+  const extraCard = current.extraDeck.find((item) => item.instanceId === extraInstanceId);
+  if (!extraCard || !isMonster(extraCard) || !isExtraDeckCard(extraCard)) return current;
+  if (!(MONSTER_ZONES as readonly string[]).includes(destination) && !(EXTRA_MONSTER_ZONES as readonly string[]).includes(destination)) return current;
+
+  const materialZones = SINGLE_FIELD_ZONES.filter((zone) => {
+    const item = current[zone];
+    return item && materialIds.includes(item.instanceId);
+  });
+  if (materialZones.length !== new Set(materialIds).size || materialZones.length === 0) return current;
+  if (current[destination] && !materialZones.includes(destination)) return current;
+
+  const materials = materialZones.map((zone) => current[zone] as GameCard);
+  const next = { ...current } as FieldState;
+  materialZones.forEach((zone) => { next[zone] = null; });
+  next.extraDeck = next.extraDeck.filter((item) => item.instanceId !== extraInstanceId);
+
+  const detachedMaterials = materials.flatMap((item) => item.attachedCards ?? []);
+  if (detachedMaterials.length) next.graveyard = [...next.graveyard, ...detachedMaterials];
+  const cleanMaterials = materials.map((item) => ({ ...withoutSourceZone(item), attachedCards: undefined, isFaceDown: false }));
+
+  if (normalized(extraCard.type).includes("xyz")) {
+    next[destination] = {
+      ...extraCard,
+      isFaceDown: false,
+      position: requestedPosition,
+      attachedCards: cleanMaterials,
+    };
+  } else {
+    const graveyardMaterials: GameCard[] = [];
+    const faceUpExtraMaterials: GameCard[] = [];
+    cleanMaterials.forEach((item) => (isPendulum(item) ? faceUpExtraMaterials : graveyardMaterials).push(item));
+    next.graveyard = [...next.graveyard, ...graveyardMaterials];
+    next.extraDeck = [...next.extraDeck, ...faceUpExtraMaterials];
+    next[destination] = {
+      ...extraCard,
+      isFaceDown: false,
+      position: normalized(extraCard.type).includes("link") ? "attack" : requestedPosition,
+      attachedCards: undefined,
+    };
+  }
+  return next;
+};
+
+/** Redacts every hidden identity field before state leaves the player's browser. */
+export const toPublicCard = (card: GameCard, cardBackUrl: string): GameCard => {
+  if (!card.isFaceDown) return { ...card };
+  return {
+    id: 0,
+    name: "Face-down Card",
+    type: "",
+    desc: "",
+    race: "",
+    instanceId: card.instanceId,
+    isFaceDown: true,
+    position: card.position,
+    attachedCards: card.attachedCards?.map((material) => toPublicCard(material, cardBackUrl)),
+    card_images: [{ id: 0, image_url: cardBackUrl, image_url_small: cardBackUrl, image_url_cropped: cardBackUrl }],
+  };
+};

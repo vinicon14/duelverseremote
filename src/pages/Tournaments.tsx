@@ -323,7 +323,7 @@ const Tournaments = () => {
                 onClick={() => navigate("/my-tournaments")}
               >
                 <Users className="mr-2 h-4 w-4" />
-                <span className="hidden sm:inline">{t('tournaments.myTournaments')}</span>
+                <span className="hidden sm:inline">Minhas inscrições</span>
               </Button>
               <TooltipProvider>
                 <Tooltip>

@@ -48,11 +48,11 @@ const steps = [
     route: "/friends",
   },
   {
-    icon: ShoppingBag,
-    title: "Loja e Recompensas",
-    body: "Compre sleeves, playmats e itens cosméticos na loja. Complete missões diárias e ganhe 100 XP iniciais por criar sua conta!",
+    icon: Trophy,
+    title: "Pro e Torneios",
+    body: "Jogue gratuitamente. Com o Duelverse Pro, crie e gerencie seus próprios torneios; complete missões para evoluir.",
     cta: "Começar a duelar!",
-    route: "/marketplace?source=official",
+    route: "/tournaments",
   },
 ];
 

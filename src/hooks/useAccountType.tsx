@@ -60,8 +60,7 @@ export const useAccountType = () => {
         {
           event: 'UPDATE',
           schema: 'public',
-          table: 'profiles',
-          filter: `user_id=eq.${supabase.auth.getSession().then(({ data }) => data.session?.user?.id)}`
+          table: 'profiles'
         },
         () => {
           checkAccountType();

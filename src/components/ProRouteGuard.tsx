@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAccountType } from '@/hooks/useAccountType';
+import { useAdmin } from '@/hooks/useAdmin';
 import { Loader2 } from 'lucide-react';
 
 interface ProRouteGuardProps {
@@ -11,18 +12,20 @@ export const ProRouteGuard = ({ children }: ProRouteGuardProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isPro, loading } = useAccountType();
+  const { isAdmin, loading: adminLoading } = useAdmin();
+  const canAccess = isPro || isAdmin;
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || adminLoading) return;
 
-    if (!isPro) {
+    if (!canAccess) {
       // User is not PRO, redirect to regular home
       console.log('Acesso NEGADO à rota PRO - usuário não é PRO');
       navigate('/', { replace: true });
     }
-  }, [isPro, loading, navigate]);
+  }, [canAccess, loading, adminLoading, navigate]);
 
-  if (loading) {
+  if (loading || adminLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -30,7 +33,7 @@ export const ProRouteGuard = ({ children }: ProRouteGuardProps) => {
     );
   }
 
-  if (!isPro) {
+  if (!canAccess) {
     return null;
   }
 

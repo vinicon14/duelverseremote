@@ -45,6 +45,8 @@ const Duels = () => {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [roomName, setRoomName] = useState("");
   const [isRanked, setIsRanked] = useState(true);
+  const [serverFormat, setServerFormat] = useState<'master_duel' | 'tcg_ocg'>('tcg_ocg');
+  const [duelMode, setDuelMode] = useState<'webcam' | 'digital'>('webcam');
   const [maxPlayers, setMaxPlayers] = useState(2);
   const [durationMinutes, setDurationMinutes] = useState(50);
   const [isPrivate, setIsPrivate] = useState(false);
@@ -53,8 +55,9 @@ const Duels = () => {
   const [rankedDifficulty, setRankedDifficulty] = useState<RankedXpDifficultyKey>(RANKED_XP_DIFFICULTIES[0].key);
   const [searchQuery, setSearchQuery] = useState("");
   // Password prompt for joining private rooms
-  const [passwordPrompt, setPasswordPrompt] = useState<{ duelId: string; expected: string } | null>(null);
+  const [passwordPrompt, setPasswordPrompt] = useState<{ duelId: string } | null>(null);
   const [enteredPassword, setEnteredPassword] = useState("");
+  const [passwordChecking, setPasswordChecking] = useState(false);
 
   const isMobile = useIsMobile();
   const platform = detectPlatform();
@@ -223,6 +226,8 @@ const Duels = () => {
           is_ranked: isRanked,
           duration_minutes: durationMinutes,
           tcg_type: activeTcg,
+          server_format: serverFormat,
+          duel_mode: duelMode,
           player1_lp: defaultLP,
           player2_lp: defaultLP,
           player3_lp: defaultLP,
@@ -302,7 +307,7 @@ const Duels = () => {
     try {
       const { data: roomInfo } = await supabase
         .from('live_duels')
-        .select('is_private, password, creator_id')
+        .select('is_private, creator_id')
         .eq('id', duelId)
         .maybeSingle();
       const room = roomInfo as any;
@@ -311,7 +316,7 @@ const Duels = () => {
         // O criador entra livremente na própria sala privada
         if (user && room.creator_id !== user.id) {
           setEnteredPassword("");
-          setPasswordPrompt({ duelId, expected: room.password || "" });
+          setPasswordPrompt({ duelId });
           return;
         }
       }
@@ -320,6 +325,30 @@ const Duels = () => {
     }
 
     joinDuel(duelId);
+  };
+
+  const submitPrivatePassword = async () => {
+    if (!passwordPrompt || passwordChecking) return;
+    setPasswordChecking(true);
+    try {
+      const { data: valid, error } = await (supabase as any).rpc('verify_duel_room_password', {
+        p_duel_id: passwordPrompt.duelId,
+        p_password: enteredPassword,
+      });
+      if (error) throw error;
+      if (!valid) {
+        toast({ title: 'Senha incorreta', variant: 'destructive' });
+        return;
+      }
+      const id = passwordPrompt.duelId;
+      setPasswordPrompt(null);
+      setEnteredPassword("");
+      await joinDuel(id);
+    } catch (error: any) {
+      toast({ title: 'Não foi possível validar a senha', description: error.message, variant: 'destructive' });
+    } finally {
+      setPasswordChecking(false);
+    }
   };
 
   const joinDuel = async (duelId: string) => {
@@ -609,6 +638,23 @@ const Duels = () => {
                       </p>
                     </div>
 
+                    <div className="space-y-2">
+                      <Label>Servidor / Formato</Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button type="button" variant={serverFormat === 'master_duel' ? 'default' : 'outline'} onClick={() => setServerFormat('master_duel')}>Master Duel</Button>
+                        <Button type="button" variant={serverFormat === 'tcg_ocg' ? 'default' : 'outline'} onClick={() => setServerFormat('tcg_ocg')}>TCG / OCG</Button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Modalidade</Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button type="button" variant={duelMode === 'webcam' ? 'default' : 'outline'} onClick={() => setDuelMode('webcam')}>Câmera física</Button>
+                        <Button type="button" variant={duelMode === 'digital' ? 'default' : 'outline'} onClick={() => setDuelMode('digital')}>Arena Digital</Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">A Arena Digital é gratuita e não ativa a webcam.</p>
+                    </div>
+
                     {isRanked && (
                       <p className="text-xs text-muted-foreground">
                         A dificuldade/aposta de XP é definida no seu Perfil ({selectedRankedDifficulty.label} · {selectedRankedDifficulty.xp.toLocaleString('pt-BR')} XP).
@@ -771,6 +817,9 @@ const Duels = () => {
                               Em andamento
                             </span>
                           )}
+                          <span className="text-xs px-2 py-1 rounded-full bg-secondary/20 text-secondary">
+                            {duel.server_format === 'master_duel' ? 'Master Duel' : 'TCG/OCG'} · {duel.duel_mode === 'digital' ? 'Digital' : 'Webcam'}
+                          </span>
                           {(duel as any).is_private && (
                             <span className="text-xs px-2 py-1 rounded-full bg-purple-500/20 text-purple-400 flex items-center gap-1">
                               <Lock className="h-3 w-3" /> Privada
@@ -879,16 +928,7 @@ const Duels = () => {
               onChange={(e) => setEnteredPassword(e.target.value)}
               autoFocus
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && passwordPrompt) {
-                  if (enteredPassword === passwordPrompt.expected) {
-                    const id = passwordPrompt.duelId;
-                    setPasswordPrompt(null);
-                    setEnteredPassword("");
-                    joinDuel(id);
-                  } else {
-                    toast({ title: 'Senha incorreta', variant: 'destructive' });
-                  }
-                }
+                if (e.key === 'Enter') void submitPrivatePassword();
               }}
             />
             <div className="flex gap-2">
@@ -904,19 +944,10 @@ const Duels = () => {
               </Button>
               <Button
                 className="flex-1 btn-mystic text-white"
-                onClick={() => {
-                  if (!passwordPrompt) return;
-                  if (enteredPassword === passwordPrompt.expected) {
-                    const id = passwordPrompt.duelId;
-                    setPasswordPrompt(null);
-                    setEnteredPassword("");
-                    joinDuel(id);
-                  } else {
-                    toast({ title: 'Senha incorreta', variant: 'destructive' });
-                  }
-                }}
+                onClick={() => void submitPrivatePassword()}
+                disabled={passwordChecking || !enteredPassword}
               >
-                Entrar
+                {passwordChecking ? 'Verificando...' : 'Entrar'}
               </Button>
             </div>
           </div>

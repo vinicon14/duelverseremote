@@ -117,16 +117,10 @@ export const ProNavbar = () => {
           Deck Build
         </Button>
       </Link>
-      <Link to="/pro/duelcoins">
+      <Link to="/wallet">
         <Button variant="ghost" className="text-foreground hover:text-primary">
           <Coins className="mr-2 h-4 w-4" />
           DuelCoins
-        </Button>
-      </Link>
-      <Link to="/pro/store">
-        <Button variant="ghost" className="text-foreground hover:text-primary">
-          <Store className="mr-2 h-4 w-4" />
-          Loja
         </Button>
       </Link>
       {isAdmin && (

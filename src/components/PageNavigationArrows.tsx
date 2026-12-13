@@ -6,13 +6,9 @@ import "./PageTransition.css";
 const MAIN_ROUTES = [
   '/',
   '/duels',
-  '/matchmaking',
   '/tournaments',
-  '/friends',
-  '/ranking',
   '/deck-builder',
-  '/marketplace',
-  '/wallet'
+  '/friends'
 ];
 
 export function PageNavigationArrows() {

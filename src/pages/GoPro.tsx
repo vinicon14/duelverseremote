@@ -24,10 +24,10 @@ interface Plan {
 }
 
 const BENEFITS = [
-  "Sem anúncios em toda a plataforma",
+  "Crie e gerencie seus próprios torneios",
+  "Defina inscrições e acompanhe participantes",
+  "Gerencie chaves, rodadas e reportes",
   "Selo PRO no perfil e nas salas de duelo",
-  "Gravação e compartilhamento de partidas",
-  "Recursos exclusivos de torneios e arena",
 ];
 
 export default function GoPro() {

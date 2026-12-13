@@ -22,6 +22,34 @@
       "when": 1795999363463,
       "tag": "0002_hide_party_room_passwords",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797145062834,
+      "tag": "0003_duelverse_2_competitive_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797145175623,
+      "tag": "0004_duelverse_2_room_presence_and_sales_retirement",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797145307211,
+      "tag": "0005_duelverse_2_private_duel_passwords_compatible",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797145358335,
+      "tag": "0006_duelverse_2_admin_overview",
+      "breakpoints": true
     }
   ]
 }

@@ -20,12 +20,12 @@ import { AdminDuels } from "@/components/admin/AdminDuels";
 import { AdminDuelCoins } from "@/components/admin/AdminDuelCoins";
 import { AdminJudges } from "@/components/admin/AdminJudges";
 import { AdminSubscriptionPlans } from "@/components/admin/AdminSubscriptionPlans";
-import { AdminMarketplace } from "@/components/admin/AdminMarketplace";
 import { AdminDuelCoinsPackages } from "@/components/admin/AdminDuelCoinsPackages";
 import { AdminDiscord } from "@/components/admin/AdminDiscord";
 import { AdminCoupons } from "@/components/admin/AdminCoupons";
 import { AdminVerifications } from "@/components/admin/AdminVerifications";
 import { AdminMetrics } from "@/components/admin/AdminMetrics";
+import { AdminDuelverseOverview } from "@/components/admin/AdminDuelverseOverview";
 import { AdminMonetag } from "@/components/admin/AdminMonetag";
 import { AdminRankingReset } from "@/components/admin/AdminRankingReset";
 import { AdminBattlePass } from "@/components/admin/AdminBattlePass";
@@ -71,9 +71,8 @@ export default function Admin() {
       ],
     },
     {
-      title: "Loja e economia",
+      title: "Economia e histórico",
       items: [
-        { value: "marketplace", label: t("admin.tabs.marketplace") },
         { value: "duelcoins", label: t("admin.tabs.duelcoins") },
         { value: "packages", label: t("admin.tabs.packages") },
         { value: "plans", label: t("admin.tabs.plans") },
@@ -154,6 +153,7 @@ export default function Admin() {
           
           
           <TabsContent value="metrics" className="mt-6 space-y-6">
+            <AdminDuelverseOverview />
             <AdminMetrics />
             <AdminCountries />
           </TabsContent>
@@ -215,10 +215,6 @@ export default function Admin() {
             <AdminSubscriptionPlans />
           </TabsContent>
           
-          <TabsContent value="marketplace" className="mt-6">
-            <AdminMarketplace />
-          </TabsContent>
-
           <TabsContent value="coupons" className="mt-6">
             <AdminCoupons />
           </TabsContent>

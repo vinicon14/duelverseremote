@@ -8,7 +8,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Swords, Trophy, User, LogOut, Menu, Users, Zap, Shield, Store, Newspaper, Coins, Scale, Video, Layers, BarChart3, Crown, Gift, Music, VolumeX, PartyPopper, Flame } from "lucide-react";
+import { Swords, Trophy, User, LogOut, Menu, Users, Zap, Shield, Newspaper, Scale, Video, Layers, BarChart3, Crown, Music, VolumeX, PartyPopper, Flame } from "lucide-react";
 import { toggleBgm, getBgmMuted } from "@/components/BackgroundMusic";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +28,7 @@ import { TcgSwitcher } from "@/components/TcgSwitcher";
 import { useTcg } from "@/contexts/TcgContext";
 import { useTranslation } from "react-i18next";
 import { NAV_GROUPS } from "@/utils/navigation";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export const Navbar = () => {
   const { t } = useTranslation();
@@ -112,8 +113,7 @@ export const Navbar = () => {
     play: Swords,
     tournaments: Trophy,
     deck: Layers,
-    shop: Store,
-    community: Users,
+    friends: Users,
   };
   const itemIcons: Record<string, any> = {
     "/duels": Swords,
@@ -124,8 +124,6 @@ export const Navbar = () => {
     "/create-tournament": Trophy,
     "/deck-builder": Layers,
     "/profile-select": User,
-    "/marketplace": Store,
-    "/wallet": Coins,
     "/go-pro": Crown,
     "/ranking": BarChart3,
     "/ranking?tab=battlepass": Flame,
@@ -137,7 +135,9 @@ export const Navbar = () => {
   const groups = NAV_GROUPS.map((group) => ({
     ...group,
     label: t(group.labelKey, group.id),
-    items: group.items.map((item) => ({ ...item, label: t(item.labelKey, item.defaultValue) })),
+    items: group.items
+      .filter((item) => (isPro || isAdmin) || !["/my-tournaments", "/create-tournament"].includes(item.to))
+      .map((item) => ({ ...item, label: t(item.labelKey, item.defaultValue) })),
   }));
 
   const extraLinks = [
@@ -356,7 +356,7 @@ export const Navbar = () => {
             </Link>
           )}
           <OnlineUsersCounter />
-          
+          <LanguageSelector compact userId={user?.id} currentLanguage={profile?.language_code} />
           {user && <NotificationBell userId={user.id} />}
           
           {user ? (
@@ -411,6 +411,7 @@ export const Navbar = () => {
               <div className="flex items-center gap-2 pb-3 mb-2 border-b border-border">
                 {isAdmin && <TcgSwitcher />}
                 <OnlineUsersCounter />
+                <LanguageSelector compact userId={user?.id} currentLanguage={profile?.language_code} />
                 {user && <NotificationBell userId={user.id} />}
               </div>
               <NavLinks mobile />

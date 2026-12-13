@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Users, Coins, Calendar, Share2 } from "lucide-react";
+import { Trophy, Users, Coins, Calendar, Share2, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface TournamentCardProps {
@@ -15,6 +15,7 @@ interface TournamentCardProps {
     status: string;
     start_time?: string;
     participants?: number;
+    is_verified?: boolean;
   };
   onJoin?: (tournamentId: string) => void;
 }
@@ -68,6 +69,9 @@ export const TournamentCard = ({ tournament, onJoin }: TournamentCardProps) => {
             <CardTitle className="text-lg sm:text-xl text-gradient-mystic mb-2 break-words">
               {tournament.name}
             </CardTitle>
+            {tournament.is_verified && (
+              <Badge variant="secondary" className="mb-2 gap-1"><ShieldCheck className="h-3 w-3" /> Torneio Verificado</Badge>
+            )}
             {tournament.description && (
               <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 break-words">
                 {tournament.description}

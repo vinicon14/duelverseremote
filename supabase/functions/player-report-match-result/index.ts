@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
+import { resolvePlayerReports } from "../_shared/tournamentResults.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -37,7 +38,7 @@ serve(async (req) => {
 
     const { data: match, error: matchError } = await supabase
       .from('tournament_matches')
-      .select('*, tournament:tournaments!inner(id, created_by, status, current_round, total_rounds, prize_pool, name)')
+      .select('*, tournament:tournaments!inner(id, created_by, status, current_round, total_rounds, tournament_type, prize_pool, name)')
       .eq('id', match_id)
       .single();
 
@@ -111,7 +112,7 @@ serve(async (req) => {
 
     const { data: updatedMatch } = await supabase
       .from('tournament_matches')
-      .select('*, tournament:tournaments!inner(id, created_by, status, current_round, total_rounds, prize_pool, name)')
+      .select('*, tournament:tournaments!inner(id, created_by, status, current_round, total_rounds, tournament_type, prize_pool, name)')
       .eq('id', match_id)
       .single();
 
@@ -139,44 +140,49 @@ serve(async (req) => {
       }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    const isValid = (p1Result === 'win' && p2Result === 'loss') ||
-                    (p1Result === 'loss' && p2Result === 'win');
+    const resolution = resolvePlayerReports(p1Result, p2Result);
 
-    if (isValid) {
-      const winnerId = p1Result === 'win' ? match.player1_id : match.player2_id;
-      const loserId = winnerId === match.player1_id ? match.player2_id : match.player1_id;
+    if (resolution.kind !== 'conflict') {
+      const isDoubleLoss = resolution.kind === 'double_loss';
+      const winnerId = resolution.kind === 'win'
+        ? (resolution.winner === 'player1' ? match.player1_id : match.player2_id)
+        : null;
+      const loserId = winnerId ? (winnerId === match.player1_id ? match.player2_id : match.player1_id) : null;
 
       await supabase.from('tournament_matches').update({
         winner_id: winnerId,
         status: 'completed',
       }).eq('id', match_id);
 
-      // Defensive against null score/wins/losses
-      const { data: winnerData } = await supabase
-        .from('tournament_participants')
-        .select('wins, score')
-        .eq('tournament_id', match.tournament_id)
-        .eq('user_id', winnerId)
-        .single();
-
-      if (winnerData) {
-        await supabase.from('tournament_participants').update({
-          wins: (winnerData.wins ?? 0) + 1,
-          score: (winnerData.score ?? 0) + 3,
-        }).eq('tournament_id', match.tournament_id).eq('user_id', winnerId);
+      if (winnerId) {
+        const { data: winnerData } = await supabase
+          .from('tournament_participants')
+          .select('wins, score')
+          .eq('tournament_id', match.tournament_id)
+          .eq('user_id', winnerId)
+          .single();
+        if (winnerData) {
+          await supabase.from('tournament_participants').update({
+            wins: (winnerData.wins ?? 0) + 1,
+            score: (winnerData.score ?? 0) + 3,
+          }).eq('tournament_id', match.tournament_id).eq('user_id', winnerId);
+        }
       }
 
-      const { data: loserData } = await supabase
-        .from('tournament_participants')
-        .select('losses, score')
-        .eq('tournament_id', match.tournament_id)
-        .eq('user_id', loserId)
-        .single();
-
-      if (loserData) {
-        await supabase.from('tournament_participants').update({
-          losses: (loserData.losses ?? 0) + 1,
-        }).eq('tournament_id', match.tournament_id).eq('user_id', loserId);
+      const losingPlayers = isDoubleLoss ? [match.player1_id, match.player2_id] : [loserId];
+      for (const losingPlayer of losingPlayers) {
+        if (!losingPlayer) continue;
+        const { data: loserData } = await supabase
+          .from('tournament_participants')
+          .select('losses')
+          .eq('tournament_id', match.tournament_id)
+          .eq('user_id', losingPlayer)
+          .single();
+        if (loserData) {
+          await supabase.from('tournament_participants').update({
+            losses: (loserData.losses ?? 0) + 1,
+          }).eq('tournament_id', match.tournament_id).eq('user_id', losingPlayer);
+        }
       }
 
       for (const playerId of [match.player1_id, match.player2_id]) {
@@ -213,7 +219,7 @@ serve(async (req) => {
 
       const allCompleted = roundMatches?.every(m => m.status === 'completed');
 
-      if (allCompleted && roundMatches && match.round < match.tournament.total_rounds) {
+      if (match.tournament.tournament_type === 'single_elimination' && allCompleted && roundMatches && match.round < match.tournament.total_rounds) {
         // Don't auto-generate if next round already exists (creator may use Swiss generator)
         const { data: nextRoundExisting } = await supabase
           .from('tournament_matches')
@@ -248,6 +254,20 @@ serve(async (req) => {
           }
 
           await supabase.from('tournament_matches').insert(nextRoundMatches);
+          for (const bye of nextRoundMatches.filter(item => !item.player2_id && item.winner_id)) {
+            const { data: participant } = await supabase
+              .from('tournament_participants')
+              .select('wins, score')
+              .eq('tournament_id', match.tournament_id)
+              .eq('user_id', bye.winner_id)
+              .single();
+            if (participant) {
+              await supabase.from('tournament_participants').update({
+                wins: (participant.wins ?? 0) + 1,
+                score: (participant.score ?? 0) + 3,
+              }).eq('tournament_id', match.tournament_id).eq('user_id', bye.winner_id);
+            }
+          }
           await supabase.from('tournaments').update({ current_round: match.round + 1 }).eq('id', match.tournament_id);
         }
       }

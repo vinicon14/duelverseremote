@@ -13,12 +13,13 @@ import { SUPPORTED_LANGUAGES, type LanguageCode } from "@/i18n/countries";
 import { setAppLanguage } from "@/i18n";
 
 interface LanguageSelectorProps {
-  userId: string;
+  userId?: string | null;
   currentLanguage?: string | null;
   onLanguageUpdated?: (lng: string) => void;
+  compact?: boolean;
 }
 
-export const LanguageSelector = ({ userId, currentLanguage, onLanguageUpdated }: LanguageSelectorProps) => {
+export const LanguageSelector = ({ userId, currentLanguage, onLanguageUpdated, compact = false }: LanguageSelectorProps) => {
   const { i18n, t } = useTranslation();
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
@@ -29,11 +30,13 @@ export const LanguageSelector = ({ userId, currentLanguage, onLanguageUpdated }:
     setSaving(true);
     try {
       await setAppLanguage(newLng as LanguageCode);
-      const { error } = await supabase
-        .from("profiles")
-        .update({ language_code: newLng })
-        .eq("user_id", userId);
-      if (error) throw error;
+      if (userId) {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ language_code: newLng })
+          .eq("user_id", userId);
+        if (error) throw error;
+      }
       onLanguageUpdated?.(newLng);
       toast({
         title: t("profile.languageUpdated", "Idioma atualizado"),
@@ -49,6 +52,24 @@ export const LanguageSelector = ({ userId, currentLanguage, onLanguageUpdated }:
       setSaving(false);
     }
   };
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-1">
+        <Globe className="h-4 w-4 text-muted-foreground" aria-hidden />
+        <Select value={value} onValueChange={handleChange} disabled={saving}>
+          <SelectTrigger aria-label={t("profile.language", "Idioma")} className="h-9 w-[118px] border-border/60 bg-background/40 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="z-[100]">
+            {SUPPORTED_LANGUAGES.map((lng) => (
+              <SelectItem key={lng.code} value={lng.code}>{lng.flag} {lng.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  }
 
   return (
     <Card className="card-mystic">

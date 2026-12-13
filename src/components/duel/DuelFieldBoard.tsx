@@ -36,6 +36,7 @@ export interface GameCard {
   isFaceDown?: boolean;
   attachedCards?: GameCard[];
   position?: 'attack' | 'defense';
+  counters?: number;
 }
 
 export type FieldZoneType = 
@@ -78,6 +79,8 @@ interface DuelFieldBoardProps {
   /** When true, the deck pile plays a shuffle animation (never reveals card order). */
   shufflingDeck?: boolean;
   onCardClick: (card: GameCard, zone: FieldZoneType) => void;
+  onCardContextMenu?: (card: GameCard, zone: FieldZoneType, e: React.MouseEvent) => void;
+  selectedCardIds?: string[];
   onCardDrop: (zone: FieldZoneType, card: GameCard) => void;
   isFullscreen?: boolean;
   playmatUrl?: string | null;
@@ -96,6 +99,8 @@ const ZoneSlot = ({
   label,
   onClick,
   onCardClick,
+  onCardContextMenu,
+  selected = false,
   onDragOver,
   onDrop,
   className,
@@ -108,6 +113,8 @@ const ZoneSlot = ({
   label: string;
   onClick: () => void;
   onCardClick: (card: GameCard) => void;
+  onCardContextMenu?: (card: GameCard, zone: FieldZoneType, e: React.MouseEvent) => void;
+  selected?: boolean;
   onDragOver: (e: React.DragEvent) => void;
   onDrop: (e: React.DragEvent) => void;
   className?: string;
@@ -126,11 +133,6 @@ const ZoneSlot = ({
     return pos.toString().toLowerCase().startsWith('def');
   };
 
-  const handleDragStart = (e: React.DragEvent) => {
-    if (!card) return;
-    e.dataTransfer.setData('application/json', JSON.stringify({ ...card, sourceZone: zone }));
-    e.dataTransfer.effectAllowed = 'move';
-  };
   
   return (
     <div
@@ -141,13 +143,14 @@ const ZoneSlot = ({
           ? "w-[30px] h-[43px] min-[380px]:w-[34px] min-[380px]:h-[49px]"
           : "w-[44px] h-[64px] sm:w-[52px] sm:h-[76px] md:w-[60px] md:h-[88px]",
         hasCard && "border-solid border-primary/20 bg-transparent",
+        selected && "border-primary ring-2 ring-primary/70 shadow-lg",
         className
       )}
       onClick={() => hasCard ? onCardClick(card!) : onClick()}
+      onContextMenu={hasCard && onCardContextMenu ? (e) => { e.preventDefault(); onCardContextMenu(card, zone, e); } : undefined}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      draggable={hasCard}
-      onDragStart={hasCard ? handleDragStart : undefined}
+      draggable={false}
     >
       {hasCard ? (
         <div 
@@ -183,6 +186,10 @@ const ZoneSlot = ({
             </div>
           )}
           
+          {(card.counters ?? 0) > 0 && (
+            <Badge className="absolute -top-1 -left-1 z-20 h-4 px-1 text-[8px]">{card.counters}</Badge>
+          )}
+
           {/* ATK/DEF Display for monsters */}
           {isMonsterCard(card.type) && card.atk !== undefined && !card.isFaceDown && (
             <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20">
@@ -203,7 +210,7 @@ const ZoneSlot = ({
             src={card.isFaceDown ? (sleeveUrl || CARD_BACK_URL) : card.card_images?.[0]?.image_url_small}
             alt={card.isFaceDown ? 'Face-down card' : card.name}
             className={cn(
-              "w-full h-full object-cover rounded-md shadow-sm hover:shadow-lg transition-all hover:scale-105 cursor-grab active:cursor-grabbing"
+              "w-full h-full object-cover rounded-md shadow-sm hover:shadow-lg transition-all hover:scale-105 cursor-pointer"
             )}
             style={{
               transformOrigin: 'center center'
@@ -316,6 +323,8 @@ export const DuelFieldBoard = ({
   onZoneContextMenu,
   shufflingDeck = false,
   onCardClick,
+  onCardContextMenu,
+  selectedCardIds = [],
   onCardDrop,
 
   isFullscreen = false,
@@ -394,6 +403,8 @@ export const DuelFieldBoard = ({
                 label="Extra Monster"
                 onClick={() => onZoneClick('extraMonster1')}
                 onCardClick={(card) => handleCardClickLocal(card, 'extraMonster1')}
+                onCardContextMenu={onCardContextMenu}
+                selected={selectedCardIds.includes(fieldState.extraMonster1?.instanceId ?? '')}
                 onDragOver={handleDragOver}
                 onDrop={handleDrop('extraMonster1')}
                 className="border-purple-500/30"
@@ -407,6 +418,8 @@ export const DuelFieldBoard = ({
                 label="Extra Monster"
                 onClick={() => onZoneClick('extraMonster2')}
                 onCardClick={(card) => handleCardClickLocal(card, 'extraMonster2')}
+                onCardContextMenu={onCardContextMenu}
+                selected={selectedCardIds.includes(fieldState.extraMonster2?.instanceId ?? '')}
                 onDragOver={handleDragOver}
                 onDrop={handleDrop('extraMonster2')}
                 className="border-purple-500/30"
@@ -427,6 +440,8 @@ export const DuelFieldBoard = ({
             label="Field"
             onClick={() => onZoneClick('fieldSpell')}
             onCardClick={(card) => handleCardClickLocal(card, 'fieldSpell')}
+            onCardContextMenu={onCardContextMenu}
+            selected={selectedCardIds.includes(fieldState.fieldSpell?.instanceId ?? '')}
             onDragOver={handleDragOver}
             onDrop={handleDrop('fieldSpell')}
             className="border-green-500/30"
@@ -444,6 +459,8 @@ export const DuelFieldBoard = ({
                 label={`M${idx + 1}`}
                 onClick={() => onZoneClick(zone)}
                 onCardClick={(card) => handleCardClickLocal(card, zone)}
+                onCardContextMenu={onCardContextMenu}
+                selected={selectedCardIds.includes(fieldState[zone]?.instanceId ?? '')}
                 onDragOver={handleDragOver}
                 onDrop={handleDrop(zone)}
                 className="border-orange-500/30"
@@ -497,6 +514,8 @@ export const DuelFieldBoard = ({
                 label={`S/T${idx + 1}`}
                 onClick={() => onZoneClick(zone)}
                 onCardClick={(card) => handleCardClickLocal(card, zone)}
+                onCardContextMenu={onCardContextMenu}
+                selected={selectedCardIds.includes(fieldState[zone]?.instanceId ?? '')}
                 onDragOver={handleDragOver}
                 onDrop={handleDrop(zone)}
                 className="border-blue-500/30"

@@ -1,6 +1,9 @@
 /** Old URLs that must keep working. Each target is the single new home for that feature. */
 export const LEGACY_REDIRECTS: Record<string, string> = {
-  "/store": "/marketplace?source=official",
+  "/store": "/go-pro",
+  "/marketplace": "/go-pro",
+  "/pro/store": "/go-pro",
+  "/pro/duelcoins": "/wallet?tab=duelcoins",
   "/duelcoins": "/wallet?tab=duelcoins",
   "/buy-duelcoins": "/wallet?tab=buy",
   "/my-items": "/wallet?tab=items",
@@ -28,9 +31,9 @@ export const resolveLegacyRedirect = (pathname: string, search: string): string 
   return `${targetPath}${query ? `?${query}` : ""}`;
 };
 
-export type NavGroupId = "play" | "tournaments" | "deck" | "shop" | "community";
+export type NavGroupId = "play" | "tournaments" | "deck" | "friends";
 
-/** Five groups replace the old flat list of fourteen links; every destination stays reachable. */
+/** Four user-approved tabs keep the core journey visible; secondary destinations stay grouped. */
 export const NAV_GROUPS: { id: NavGroupId; labelKey: string; items: { to: string; labelKey: string; defaultValue?: string }[] }[] = [
   {
     id: "play",
@@ -59,22 +62,13 @@ export const NAV_GROUPS: { id: NavGroupId; labelKey: string; items: { to: string
     ],
   },
   {
-    id: "shop",
-    labelKey: "nav.store",
+    id: "friends",
+    labelKey: "nav.friends",
     items: [
-      { to: "/marketplace", labelKey: "nav.marketplace", defaultValue: "Marketplace" },
-      { to: "/wallet", labelKey: "nav.wallet", defaultValue: "Carteira" },
-      { to: "/go-pro", labelKey: "pro.becomePro", defaultValue: "Seja PRO" },
-    ],
-  },
-  {
-    id: "community",
-    labelKey: "nav.community",
-    items: [
+      { to: "/friends", labelKey: "nav.friends" },
       { to: "/ranking", labelKey: "nav.ranking" },
       { to: "/ranking?tab=battlepass", labelKey: "nav.battlePass", defaultValue: "Battle Pass" },
       { to: "/gallery", labelKey: "nav.gallery" },
-      { to: "/friends", labelKey: "nav.friends" },
       { to: "/news", labelKey: "nav.news" },
     ],
   },

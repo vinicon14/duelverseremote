@@ -23,6 +23,7 @@ interface ZoneViewerModalProps {
   zone: FieldZoneType | 'hand' | null;
   cards: GameCard[];
   onCardClick: (card: GameCard, index: number) => void;
+  onCardContextMenu?: (card: GameCard, index: number, e: React.MouseEvent) => void;
   onAddToHand?: (card: GameCard, index: number) => void;
   onSendToGY?: (card: GameCard, index: number) => void;
   onSendToBanished?: (card: GameCard, index: number) => void;
@@ -62,6 +63,7 @@ export const ZoneViewerModal = ({
   zone,
   cards,
   onCardClick,
+  onCardContextMenu,
   onAddToHand,
   onSendToGY,
   onSendToBanished,
@@ -121,6 +123,8 @@ export const ZoneViewerModal = ({
                   key={card.instanceId}
                   className="relative group cursor-pointer"
                   onClick={() => onCardClick(card, idx)}
+                  onContextMenu={(e) => onCardContextMenu?.(card, idx, e)}
+                  title="Clique para selecionar; botão direito para mais ações"
                 >
                   <img
                     src={card.card_images?.[0]?.image_url_small}
@@ -129,87 +133,7 @@ export const ZoneViewerModal = ({
                     title={card.name}
                   />
                   
-                  {/* Quick Actions Overlay */}
-                  <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity rounded-md flex flex-col items-center justify-center gap-1 p-1">
-                    <span className="text-[8px] text-white text-center line-clamp-2">{card.name}</span>
-                    
-                    <div className="flex gap-1 flex-wrap justify-center">
-                      {zone !== 'graveyard' && onSendToGY && (
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          className="h-5 w-5"
-                          onClick={(e) => { e.stopPropagation(); onSendToGY(card, idx); }}
-                          title="Enviar ao Cemitério"
-                        >
-                          <Flame className="h-3 w-3" />
-                        </Button>
-                      )}
-
-                      {zone !== 'banished' && onSendToBanished && (
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          className="h-5 w-5"
-                          onClick={(e) => { e.stopPropagation(); onSendToBanished(card, idx); }}
-                          title="Banir"
-                        >
-                          <Ban className="h-3 w-3" />
-                        </Button>
-                      )}
-
-                      {onInvokeToField && (zone === 'deck' || zone === 'extraDeck' || zone === 'graveyard' || zone === 'banished') && (
-                        <Button
-                          variant="default"
-                          size="icon"
-                          className="h-5 w-5"
-                          onClick={(e) => { e.stopPropagation(); onInvokeToField(card, idx); }}
-                          title="Invocar ao Campo"
-                        >
-                          <Sparkles className="h-3 w-3" />
-                        </Button>
-                      )}
-
-                      {hasXYZMonster && onAttachAsMaterial && zone === 'graveyard' && (
-                        <Button
-                          variant="default"
-                          size="icon"
-                          className="h-5 w-5"
-                          onClick={(e) => { e.stopPropagation(); onAttachAsMaterial(card, idx); }}
-                          title="Anexar como Material"
-                        >
-                          <Layers className="h-3 w-3" />
-                        </Button>
-                      )}
-                      
-                      {isDeck && (
-                        <>
-                          {onReturnToTop && (
-                            <Button
-                              variant="secondary"
-                              size="icon"
-                              className="h-5 w-5"
-                              onClick={(e) => { e.stopPropagation(); onReturnToTop(card, idx); }}
-                              title="Topo do Deck"
-                            >
-                              <ArrowUp className="h-3 w-3" />
-                            </Button>
-                          )}
-                          {onReturnToBottom && (
-                            <Button
-                              variant="secondary"
-                              size="icon"
-                              className="h-5 w-5"
-                              onClick={(e) => { e.stopPropagation(); onReturnToBottom(card, idx); }}
-                              title="Fundo do Deck"
-                            >
-                              <ArrowDown className="h-3 w-3" />
-                            </Button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </div>
+                  <span className="mt-1 block truncate text-center text-[10px] text-muted-foreground">{card.name}</span>
                 </div>
               ))}
             </div>
